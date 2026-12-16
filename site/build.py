@@ -69,8 +69,8 @@ for zh in (False, True):
 </div><script type="application/json" id="practice-data">{practice_json}</script><script defer src="{base}review.js"></script>"""
             html = html.replace("<!-- workbench -->", panel)
         nav = ""
-        labels = tr(["Brief", "Fusion", "Prompt cache", "Custom agent"],
-                    ["任务简报", "模型选择", "提示词缓存", "自定义智能体"])
+        labels = tr(["Live session", "Lab: Fusion", "Lab: Prompt cache", "Lab: Custom agent"],
+                    ["现场分享", "选修：模型选择", "选修：提示词缓存", "选修：自定义智能体"])
         for i, path in enumerate(labs):
             url = base + tr("", "zh/") + (path + "/" if path else "")
             active = 'aria-current="page"' if number == i else ""
@@ -88,7 +88,7 @@ for zh in (False, True):
 <title>{title} · RD-417</title><link rel="stylesheet" href="{base}style.css">
 <header><b>RD<span>/</span>417</b><a href="{other}" lang="{tr('zh-CN','en')}">{tr('简体中文','English')}</a></header>
 <nav>{nav}</nav><section><div><small>KUKA　 /　 {tr('VIRTUAL COMMISSIONING','虚拟调试')}　 +　 GitHub Copilot App</small>
-<h1>{title}</h1><strong>{clock}　 /　 LEVEL 300</strong></div>
+<h1>{title}</h1><strong>{clock + '　 /　 LEVEL 300' if number else tr('60 MINUTES　 /　 NO SETUP', '60 分钟　 /　 无需安装')}</strong></div>
 <img src="{base}cell.svg" alt="{tr('Simulated cell and the 10,000 ms review boundary','模拟工作站与 10000 毫秒复核边界')}"></section>
 <main>{html}{chart}</main>
 <footer>RD-417　 /　 {tr('Independent training scenario · synthetic data','独立教学案例 · 合成数据')}　 /　 <a href="https://github.com/kinfey/hol_ghc_kuka">GitHub ↗</a></footer>

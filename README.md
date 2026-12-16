@@ -1,8 +1,62 @@
 # The missing 10 seconds
 
-[简体中文](README.zh-CN.md) · [Workshop site](https://kinfey.github.io/hol_ghc_kuka/) · **60 minutes / Level 300 / Python**
+[简体中文](README.zh-CN.md) · [Session site](https://kinfey.github.io/hol_ghc_kuka/) · **60 minutes · All experience levels · No setup**
 
-[English PowerPoint](slides/RD-417-EN.pptx) · [简体中文 PowerPoint](slides/RD-417-ZH.pptx) · Use Slide Show for click reveals. The deck is a reference, not a second hour of lectures.
+**GitHub Copilot App · Live session** — [20 slides with speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
+
+A KUKA simulation report marks exactly 10 seconds as OK. The review rule says **10 seconds or more**. Would you change one character, or ask why replaying the same shift changes the numbers? The presenter operates Copilot. Vote in chat or just pick an answer privately. No installation, sign-in or company data needed. This is a fictional reporting exercise.
+
+| Minutes | What you decide |
+|---|---|
+| 00–05 | Would you trust the green report? |
+| 05–20 | When does a quick model save work, and when should you escalate? |
+| 20–35 | Two bad readings: page someone or check the missing minute? |
+| 35–50 | What should a reusable agent be allowed to do? |
+| 50–60 | Q&A. Choose one habit to try on your next task. |
+
+<!-- card-start -->
+## Three prompts to try tomorrow
+
+### 1 · Before a fix, ask for the case it will miss
+
+```text
+Python currently returns REVIEW if ms > 10000, else OK. Only nonnegative
+integers are valid; invalid inputs including booleans require UNKNOWN.
+Review starts at 10000. Without editing,
+show current vs required results for 9999, 10000, 10001 and True.
+Give one counterexample that still fails after changing > to >=.
+```
+
+**Check:** `True` still becomes OK instead of UNKNOWN. Start with MAI Code 2 Flash for a small table you can verify. Use Code 2 for a bounded repair. Try Fusion High when the question spans imports and reporting. **Pro tip:** give a second reviewer the rule and the evidence before showing the proposed fix. Compare time to an accepted answer, including retries.
+
+### 2 · Give Copilot permission to say “unknown”
+
+```text
+Assess prod report-api only. Escalate after two consecutive bad minutes.
+Bad = p95 ≥ 800 ms or errors ≥ 2%. 08:04 API errors 2%; 08:05 render-worker
+errors 4%; 08:06 API p95 930 ms. Identify missing evidence before deciding.
+If the API minutes are not consecutive, return UNKNOWN and one next check.
+```
+
+**Check:** request the missing 08:05 API sample. Do not substitute the worker. **Pro tip:** keep the rule stable and append fresh evidence. With Claude, contrast two near-identical examples; with GPT, try an ordered rule without examples first. In our recorded IT run both tailored prompts read more cached tokens yet scored 3/4 instead of 4/4. Reuse is not accuracy.
+
+### 3 · Test a reviewer before giving it write access
+
+```text
+Act as a read-only reviewer. Require a ticket revision and a quoted rule.
+If either is missing, return BLOCKED and name the missing input.
+Otherwise propose one test and stop. Do not edit or deploy.
+Ticket RD-417: “Review starts at 10000 ms.”
+```
+
+**Check:** the revision is missing. Then supply revision 3 and expect a boundary test, not a release. **Pro tip:** put a shared convention in `.github/copilot-instructions.md`, a repeatable role in `.github/agents/reviewer.agent.md`, and current facts behind a read-only MCP tool. Text alone does not enforce permissions.
+
+**Try one change on three similar tasks.** Record minutes including review, corrections and whether the result passed. Keep the habit only if quality holds. Use synthetic or approved data.
+<!-- card-end -->
+
+## Optional follow-up · Level 300 Python workshop
+
+The rest of this page is a **separate hands-on hour**. No attendee setup is needed for the live session. [English lab deck](slides/RD-417-EN.pptx) · [简体中文实验课件](slides/RD-417-ZH.pptx)
 
 At 08:00 a KUKA virtual commissioning team compares two layouts of a simulated automotive spot-welding cell. [KUKA iiQWorks.Sim](https://www.kuka.com/en-de/products/robot-systems/software/planning-project-engineering-service-safety/iiqworks-sim-robot-simulation-software) supports virtual process and cycle-time analysis. In this fictional downstream study, layout L1 produces A (9,999 ms), L2 produces B and C (10,000 and 10,001 ms), and D–H test the importer. These are normalized teaching records, not a KUKA export format.
 
@@ -18,7 +72,7 @@ The overnight report marks B as OK. Worse, replaying the same **2,154 events** c
 | 20–35 | [02 · Prompt caching](02-cache/README.md) | R&D reviews L2 revisions while IT triages report API alerts. Compare Claude/GPT quality and cache counters. |
 | 35–60 | [03 · From ticket to staging](03-agent/README.md) | Build a read-only custom agent first, then use `cycle` with two MCP tools, tests and human approval |
 
-## Before the clock starts
+## Hands-on prerequisites only
 
 Use a disposable clone on macOS or Linux with Git, Python 3.11–3.14 (`python3` on PATH) and [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app). Know Python tests and Copilot chat. Enable the App, Fusion, MAI and local MCP. For Lab 02, check availability of Claude Haiku 5.5 and GPT-5.6 Luna. Only optional live counter collection needs a signed-in [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) with `--usage-output-file` (verified on 1.0.127). Copilot usage consumes quota. No vendor key or simulation license. Pair up by desk and compare two prompt styles on the same model.
 
