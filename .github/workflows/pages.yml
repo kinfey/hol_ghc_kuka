@@ -23,6 +23,8 @@ jobs:
         run: |
           python -m unittest discover -s 02-cache
           python 02-cache/compare.py 02-cache/copilot-2026-12-16.json
+          python 02-cache/review.py --report 02-cache/code-2026-12-16.json
+          python 02-cache/review.py --report 02-cache/ops-2026-12-16.json
           python 03-agent/check_mcp.py
           cp -R 01-fusion 03-agent "$RUNNER_TEMP/"
           cd "$RUNNER_TEMP"

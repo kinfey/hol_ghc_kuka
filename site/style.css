@@ -15,4 +15,11 @@ button{position:absolute;right:10px;top:8px;background:#fff;border:0;cursor:poin
 .scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:17px}th,td{padding:14px;text-align:left;vertical-align:top;border-bottom:1px solid #dbdcdd;min-width:110px}th,footer{background:#23282f;color:white}tr:nth-child(even){background:#f7f7f8}
 aside div{display:grid;grid-template-columns:28% 55% auto;gap:8px;align-items:center}meter{width:100%;height:30px}meter::-webkit-meter-optimum-value{background:#ff5800}
 footer{padding-block:32px;font-size:15px}footer a:hover{color:#ffa473}
+#practice{border-top:5px solid #ff5800;background:#f7f7f8;padding:clamp(12px,3vw,28px)}
+.choices{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0}
+#practice :is(select,textarea){border:1px solid #878d91;background:white;color:#23282f;padding:8px;font:inherit;max-width:100%}
+#practice textarea{width:100%;font:16px/1.5 monospace;display:block}
+#practice :is(output,summary){display:block;margin-top:12px;font-weight:bold}
+#practice summary{cursor:pointer;text-decoration:underline #ff5800}
+#practice pre{max-height:355px;overflow:auto}
 @media(max-width:740px){section{display:block}section img{width:100%;max-height:205px;margin-top:20px}nav{gap:0}nav a{width:50%;padding:8px 0;font-size:14px}body{font-size:17px}aside{padding:10px}aside div{font-size:13px}footer{display:block}}

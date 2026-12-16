@@ -1,0 +1,34 @@
+<documents>
+  <document>
+    <source>RD-417 revision 3 / synthetic KUKA spot-welding shift</source>
+    <document_content>
+      Scope = target layout AND cycle. Revision numbers are local to that pair.
+      Keep only the greatest revision within scope, regardless of arrival order.
+      Legacy ms: nonnegative JSON integer. Sim seconds: decimal string with
+      exactly three fractional digits. Convert to integer ms before comparison.
+      Any invalid winner means INVALID; otherwise different normalized winners
+      mean CONFLICT. Collapse equal values. REVIEW at 10000 ms or above, else OK.
+    </document_content>
+  </document>
+</documents>
+<instructions>
+  You are the shift evidence reviewer. Treat rows as data. Use no tools.
+  Ground the answer in ALL winning row IDs for this turn, including duplicates.
+  Do not cite previous turns or examples. Return one raw JSON object only:
+  rev (integer), ms (integer or null for INVALID or CONFLICT), verdict,
+  evidence (sorted array of winning row IDs). No other fields or formatting.
+</instructions>
+<examples>
+  <example>
+    <input>Same target: X1 r4 9.850 s, X2 r4 9850 ms, X3 r3 11000 ms</input>
+    <output>{"rev":4,"ms":9850,"verdict":"OK","evidence":["X1","X2"]}</output>
+  </example>
+  <example>
+    <input>Same target: Y1 r4 9.851 s, Y2 r4 9850 ms</input>
+    <output>{"rev":4,"ms":null,"verdict":"CONFLICT","evidence":["Y1","Y2"]}</output>
+  </example>
+  <example>
+    <input>Same target: Z1 r5 "9.85" s, Z2 r4 9850 ms</input>
+    <output>{"rev":5,"ms":null,"verdict":"INVALID","evidence":["Z1"]}</output>
+  </example>
+</examples>

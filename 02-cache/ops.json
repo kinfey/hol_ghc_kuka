@@ -1,0 +1,35 @@
+{
+  "spike": {
+    "incident_open": false,
+    "minutes": [
+      ["M02", "08:02", "prod", "report-api", true, 800, 0.2],
+      ["M01", "08:01", "prod", "report-api", true, 790, 0.5],
+      ["DEV", "08:03", "test", "report-api", true, 1980, 9.2]
+    ]
+  },
+  "sustained": {
+    "incident_open": false,
+    "minutes": [
+      ["M04", "08:04", "prod", "report-api", true, 720, 2.0],
+      ["M03", "08:03", "prod", "report-api", true, 850, 0.3],
+      ["M02", "08:02", "prod", "report-api", true, 800, 0.2],
+      ["PART", "08:05", "prod", "report-api", false, 510, 0.1]
+    ]
+  },
+  "gap": {
+    "incident_open": true,
+    "minutes": [
+      ["M04", "08:04", "prod", "report-api", true, 720, 2.0],
+      ["OTHER", "08:05", "prod", "render-worker", true, 945, 4.2],
+      ["M06", "08:06", "prod", "report-api", true, 930, 3.0]
+    ]
+  },
+  "recovery": {
+    "incident_open": true,
+    "minutes": [
+      ["M06", "08:06", "prod", "report-api", true, 930, 3.0],
+      ["M08", "08:08", "prod", "report-api", true, 630, 0.7],
+      ["M07", "08:07", "prod", "report-api", true, 680, 0.9]
+    ]
+  }
+}

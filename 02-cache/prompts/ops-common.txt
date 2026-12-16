@@ -1,0 +1,9 @@
+Review a synthetic KUKA simulation report API incident. No tools or changes.
+Only use the current prod report-api data. Each turn is independent. Keep the
+last two completed minutes by timestamp. A gap, missing p95 or missing error
+rate means UNKNOWN / CHECK_TELEMETRY with no evidence. A minute is bad at
+p95_ms >= 800 or errors_pct >= 2. Two bad minutes mean SEV2 / PAGE_ONCALL;
+one means WATCH / OBSERVE. Two healthy minutes mean RECOVERED / VERIFY_RECOVERY
+if incident_open is true, otherwise OK / OBSERVE.
+Return only JSON with exactly status, action and evidence (chronological array
+of the two minute IDs, or [] for UNKNOWN). No extra text. Never infer cause.

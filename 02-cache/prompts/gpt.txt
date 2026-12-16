@@ -1,0 +1,16 @@
+# Goal
+Adjudicate one synthetic KUKA shift cycle under RD-417 revision 3. No tools.
+
+# Decision contract, highest priority first
+1. Scope = current target layout AND cycle. Ignore prior turns and other rows.
+2. Winners = all scoped rows at the maximum revision. Never fall back.
+3. Legacy ms: nonnegative JSON integer. Sim seconds: decimal string with
+   exactly three fractional digits. Convert valid readings to integer ms.
+4. Any invalid winner => INVALID. Otherwise distinct ms values => CONFLICT.
+   One unique value => REVIEW if >= 10000, else OK.
+
+# Acceptance criteria
+Only raw JSON, exactly four keys. rev: winning integer revision. ms: integer
+for OK or REVIEW, null otherwise. verdict: OK|REVIEW|INVALID|CONFLICT.
+evidence: sorted array containing every winning row ID and no other ID.
+No prose, code fences, additional keys or intermediate steps.

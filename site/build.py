@@ -1,16 +1,31 @@
 """Build a bilingual static site from the eight learner guides."""
 from pathlib import Path
+import json
 import re
 import shutil
+import sys
 
 import markdown
+
+sys.path.insert(0, str(Path("02-cache").resolve()))
+from review import answers, turns
 
 out = Path("_site")
 out.mkdir(exist_ok=True)
 for directory in ("assets", "slides"):
     shutil.copytree(directory, out / directory, dirs_exist_ok=True)
-for file in ("style.css", "cell.svg", "lab.js"):
+for file in ("style.css", "cell.svg", "lab.js", "review.js"):
     shutil.copy(Path("site") / file, out)
+
+practice = {}
+for scenario in ("code", "ops"):
+    practice[scenario] = {
+        "messages": {style: [prompt for _, _, _, prompt in turns(style, scenario)]
+                     for style in ("common", "claude", "gpt")},
+        "answers": list(answers(scenario).values()),
+        "cases": list(answers(scenario)),
+    }
+practice_json = json.dumps(practice).replace("<", "\\u003c")
 
 labs = ["", "01-fusion", "02-cache", "03-agent"]
 for zh in (False, True):
@@ -40,6 +55,19 @@ for zh in (False, True):
         html = re.sub(r'(?<=href)="([^"]+)"|(?<=src)="([^"]+)"', lambda m: link(m) if m[1]
                       else f'="{base}assets/{Path(m[2]).name}"', html)
         html = html.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+        if number == 2:
+            panel = f"""<div id="practice">
+<strong>{tr('Prompt workbench · copy into Copilot App', '提示词工作台 · 复制到 Copilot App')}</strong>
+<div class="choices"><label>{tr('Scenario','场景')} <select id="scenario"><option value="code">{tr('Code review','研发复核')}</option><option value="ops">{tr('IT operations','IT 运维')}</option></select></label>
+<label>{tr('Model','模型')} <select id="family"><option value="claude">Claude Haiku 5.5</option><option value="gpt">GPT-5.6 Luna</option></select></label>
+<label>{tr('Prompt','提示策略')} <select id="arm"><option value="common">{tr('Common','通用基线')}</option><option value="specific">{tr('Model-specific','模型专用')}</option></select></label>
+<label>{tr('Turn','回合')} <select id="turn"></select></label></div>
+<p id="boundary" aria-live="polite"></p><pre><code id="prompt"></code></pre>
+<label>{tr('Paste only the synthetic JSON response for local grading.','仅粘贴合成案例的 JSON 回答，在本地评分。')}<textarea id="response" rows="3" spellcheck="false"></textarea></label>
+<output aria-live="polite" id="score"></output>
+<details><summary>{tr('Reveal the reviewed answer','展开参考结果')}</summary><pre><code id="answer"></code></pre></details>
+</div><script type="application/json" id="practice-data">{practice_json}</script><script defer src="{base}review.js"></script>"""
+            html = html.replace("<!-- workbench -->", panel)
         nav = ""
         labels = tr(["Brief", "Fusion", "Prompt cache", "Custom agent"],
                     ["任务简报", "模型选择", "提示词缓存", "自定义智能体"])

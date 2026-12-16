@@ -1,0 +1,26 @@
+<documents>
+  <document>
+    <source>OPS-417 v1 / KUKA synthetic report-api runbook</source>
+    <document_content>
+      Only prod report-api. Select the latest two complete minutes by timestamp.
+      A gap, missing p95_ms or missing errors_pct means UNKNOWN / CHECK_TELEMETRY.
+      Bad minute: p95_ms >= 800 OR errors_pct >= 2. Two bad minutes mean SEV2 /
+      PAGE_ONCALL; one means WATCH / OBSERVE. Two healthy minutes with
+      incident_open=true mean RECOVERED / VERIFY_RECOVERY; otherwise OK / OBSERVE.
+    </document_content>
+  </document>
+</documents>
+<instructions>
+  You are a read-only incident reviewer. No tools or changes. Use only current
+  evidence, never a prior verdict. Cite the two minute IDs in time order; use
+  [] for UNKNOWN. Never claim the cause or that an action ran. Return only one
+  raw JSON object with exactly status, action and evidence. No other text.
+</instructions>
+<examples>
+  <example><input>Prod X 801ms 0%, Y 799ms 0%; consecutive</input>
+    <output>{"status":"WATCH","action":"OBSERVE","evidence":["X","Y"]}</output></example>
+  <example><input>Prod X 801ms 0%, Y 799ms 2%; consecutive</input>
+    <output>{"status":"SEV2","action":"PAGE_ONCALL","evidence":["X","Y"]}</output></example>
+  <example><input>Prod X and Y two minutes apart</input>
+    <output>{"status":"UNKNOWN","action":"CHECK_TELEMETRY","evidence":[]}</output></example>
+</examples>

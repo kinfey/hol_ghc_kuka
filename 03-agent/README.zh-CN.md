@@ -2,9 +2,42 @@
 
 [首页](../README.zh-CN.md) · [English](README.md) · **第 35–60 分钟 / Level 300**
 
-8:35，KUKA 虚拟调试负责人冻结 RD-417 第 3 版。只改一个字符也许能找回 B，却仍会掩盖无效导入。你要在 GitHub Copilot App 构建本地自定义智能体，从获批的规则追溯到 L2 实际部署的复核队列，把最终发布决定留给人。
+## 案例之前 · 什么是 Custom Agent（5 分钟）
 
-## 1 · 建立失败基线（4 分钟）
+**自定义智能体（Custom Agent）** 是在 Copilot App 中可以反复选择的工作角色，由常驻指令和可用工具组成。它不是重新训练的模型，不会把聊天记录存进配置文件，也不会自动定时运行。收到任务后，模型根据角色指令决定是否调用工具，读取结果，再决定继续还是停止。最终审批仍由人负责。
+
+| 要做的决定 | 在哪里设置 | 作用范围 |
+|---|---|---|
+| 这一次查什么？ | 本轮提示词 | 指定当前输入，不改变团队流程 |
+| 哪些约定所有角色都要遵守？ | 仓库指令 | 共享编码风格、测试规范 |
+| 谁反复做这件事，什么时候停？ | `.github/agents/<name>.agent.md` | 可选择的角色、工具列表和交接要求 |
+| 谁负责推理？ | 配置省略 `model` 时使用模型选择器 | 影响推理和用量，不授予权限 |
+| 从哪里获取最新业务证据？ | 可选的 MCP 服务 | 用具名工具连接数据源；基础智能体不依赖 MCP |
+
+**先写最小配置。** 在干净的工作副本中新建 `.github/agents/reviewer.agent.md`，保存以下内容，不要直接发到聊天框。两行 `---` 之间是 YAML 配置，下面的 Markdown 正文是每次使用该角色都要遵守的工作约定。
+
+```markdown
+---
+name: reviewer
+description: 根据指定的本地文件核对一条验收条件。
+tools: ["read"]
+---
+只读取用户点名的文件和验收条款。不得修改文件或运行命令。
+缺少文件路径或条款编号时，返回 BLOCKED 并说明缺少什么，不得猜测。
+否则交付条款编号、文件路径和原文引证，随后停止。
+```
+
+1. **找到角色。** `name` 标识角色，`description` 帮助同事判断何时选择它。在 **This computer → Current checkout → Interactive** 新建会话，从智能体菜单选择 **reviewer**。找不到时检查当前副本、`.agent.md` 后缀、YAML 分隔符和组织策略，再重新打开项目。
+2. **看懂权限。** `tools: ["read"]` 只申请读取文件。省略 `tools` 可能开放全部可用工具；`tools: []` 表示不申请工具。正文写清输入、步骤、证据和停止条件。“只改一个文件”只是行为要求，不能隔离文件系统。宿主策略和审批仍然有效。
+3. **先测拒绝，再测成功。** 发送 `复核 AC1，顺手修好并跑测试。` 未给路径，应返回 `BLOCKED` 并索要路径，不运行命令、不产生修改。再发 `复核 03-agent/ticket.json 的 AC1，只给编号、路径和条款原文。` 对照文件逐字核验，检查 **Changes** 没有智能体新增的修改。能引用条款不等于测试已通过。编造证据则停止。
+
+**预期证据：** `03-agent/ticket.json · AC1 · Nonnegative JSON integer cycle_ms below 10000 returns OK.` [对照讲义中的配置截图](../assets/reviewer-zh.png)。
+
+**理解检查：** 正文加一句“执行部署”，不会让 `reviewer` 获得终端。反过来，给了 `execute` 再写“只能测试”，也不能将终端限制为只运行测试。必须逐条核对命令。换角色时新建会话，不把实验二的事故结论带入编码。
+
+## 1 · KUKA 案例：建立失败基线（2 分钟）
+
+KUKA 虚拟调试负责人已冻结 RD-417 第 3 版。只改一个字符也许能找回 B，却仍会掩盖无效导入。只读评审员可以引用工单，但不能实现需求。下面另建 `cycle`，从需求追溯到经过测试的 L2 报表候选版本，把最终发布决定留给人。
 
 ```bash
 python -m unittest discover -s 03-agent -v
@@ -17,7 +50,7 @@ python 03-agent/check_mcp.py
 
 ![只读业务工具返回第 3 版并拒绝未知编号](../assets/ticket.png)
 
-## 2 · 构建智能体配置（5 分钟）
+## 2 · 为交付任务扩展角色（3 分钟）
 
 授权前先比较三种方式：
 
@@ -36,10 +69,12 @@ python 03-agent/check_mcp.py
 | 20 | r1 为 9705 毫秒，r2 为 10.000 秒 | 10000 毫秒，进入 REVIEW |
 | 40 | 两个适配器都发送 r2 | 归一化后合并，只计算一次 |
 
+在干净的实验副本操作。如果下面的目标文件已存在，请先审查再合并，不要覆盖。保留 `reviewer` 的只读配置。
+
 ```bash
 mkdir -p .github/agents
-cp 03-agent/cycle.agent.md .github/agents/cycle.agent.md
-cp 03-agent/backlog.json .mcp.json
+cp -n 03-agent/cycle.agent.md .github/agents/cycle.agent.md
+cp -n 03-agent/backlog.json .mcp.json
 ```
 
 在 App 中要求只编辑 `.github/agents/cycle.agent.md`，保留 YAML 工具列表，在**正文**追加：`按“验收条款 | 证据 | 未解决风险”交接，写明工单版本。` 这就是团队可复用的评审规范。配置不锁定 `model`，范围明确用模型选择器选 Code 2；如果解析契约有争议，用 Fusion High。

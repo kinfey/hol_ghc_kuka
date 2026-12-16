@@ -15,12 +15,12 @@
 | 时间 | 动手实验 | 交付证据 |
 |---|---|---|
 | 00–20 | [01 · Fusion 与 MAI 成本决策](01-fusion/README.zh-CN.md) | 两次重放摘要、根因和返工成本 |
-| 20–35 | [02 · 提示词缓存](02-cache/README.zh-CN.md) | Copilot Claude / GPT 在三种会话设计中的读写量 |
-| 35–60 | [03 · 从需求到部署](03-agent/README.zh-CN.md) | 两个 MCP 工具、回归证据及带质量门槛的班次发布 |
+| 20–35 | [02 · 提示词缓存](02-cache/README.zh-CN.md) | 研发复核 L2 版本，IT 运维研判报表 API 告警。对比 Claude/GPT 回答质量与缓存读写。 |
+| 35–60 | [03 · 从需求到部署](03-agent/README.zh-CN.md) | 先搭建只读自定义智能体，再用 `cycle` 串联两个 MCP 工具、回归测试和人工审批 |
 
 ## 计时前准备
 
-需熟悉 Python 测试与 Copilot 对话。使用 macOS 或 Linux，准备 Git、Python 3.11–3.14（PATH 中有 `python3`）和 [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app)。启用 App、Fusion、MAI 和本地 MCP。实验 02 还需登录支持 `--usage-output-file` 的 [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)（实测 1.0.127），具备 Claude Haiku 5.5 和 GPT-5.6 Luna 权限。课前用 `copilot --help` 核对并完成登录。Copilot 会消耗额度，无需厂商密钥或仿真软件许可证。建议两人分测两种模型。
+需熟悉 Python 测试与 Copilot 对话。使用 macOS 或 Linux，准备 Git、Python 3.11–3.14（PATH 中有 `python3`）和 [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app)。启用 App、Fusion、MAI 和本地 MCP。实验 02 请核对 Claude Haiku 5.5 和 GPT-5.6 Luna 权限。仅选做在线计数采集时才需登录支持 `--usage-output-file` 的 [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)（实测 1.0.127）。Copilot 会消耗额度，无需厂商密钥或仿真软件许可证。按岗位两人一组，在同一模型上比较两种提示策略。
 
 ```bash
 git clone https://github.com/kinfey/hol_ghc_kuka.git

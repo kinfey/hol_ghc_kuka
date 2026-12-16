@@ -15,12 +15,12 @@ The overnight report marks B as OK. Worse, replaying the same **2,154 events** c
 | Clock | Hands-on lab | Evidence to hand over |
 |---|---|---|
 | 00–20 | [01 · Fusion and MAI economics](01-fusion/README.md) | Two replay hashes, a root cause and redo costs |
-| 20–35 | [02 · Prompt caching](02-cache/README.md) | Copilot Claude / GPT reads and writes across three session designs |
-| 35–60 | [03 · From ticket to staging](03-agent/README.md) | Two MCP tools, regression evidence and a gated shift release |
+| 20–35 | [02 · Prompt caching](02-cache/README.md) | R&D reviews L2 revisions while IT triages report API alerts. Compare Claude/GPT quality and cache counters. |
+| 35–60 | [03 · From ticket to staging](03-agent/README.md) | Build a read-only custom agent first, then use `cycle` with two MCP tools, tests and human approval |
 
 ## Before the clock starts
 
-Use a disposable clone on macOS or Linux with Git, Python 3.11–3.14 (`python3` on PATH) and [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app). Know Python tests and Copilot chat. Enable the App, Fusion, MAI and local MCP. Lab 02 additionally requires a signed-in [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) with `--usage-output-file` (verified on 1.0.127), Claude Haiku 5.5 and GPT-5.6 Luna access. Check `copilot --help` and sign in before class. Copilot usage consumes quota. No vendor key or simulation license. Pair up and split the two measurement lanes.
+Use a disposable clone on macOS or Linux with Git, Python 3.11–3.14 (`python3` on PATH) and [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app). Know Python tests and Copilot chat. Enable the App, Fusion, MAI and local MCP. For Lab 02, check availability of Claude Haiku 5.5 and GPT-5.6 Luna. Only optional live counter collection needs a signed-in [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) with `--usage-output-file` (verified on 1.0.127). Copilot usage consumes quota. No vendor key or simulation license. Pair up by desk and compare two prompt styles on the same model.
 
 ```bash
 git clone https://github.com/kinfey/hol_ghc_kuka.git

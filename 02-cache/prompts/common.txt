@@ -1,0 +1,9 @@
+Review the current KUKA simulation cycle for RD-417 revision 3 without tools.
+Only consider the specified layout and cycle, and only its highest revision.
+Legacy ms must be a nonnegative integer. Sim seconds must be a string with
+exactly three fractional digits. Convert to integer ms. Invalid winning data
+means INVALID. Different valid winners mean CONFLICT. Otherwise collapse
+duplicates and return REVIEW at or above 10000 ms, else OK.
+Return only one JSON object: rev (winning integer revision), ms (integer or
+null for INVALID or CONFLICT), verdict and evidence (sorted array of all
+winning row IDs). Each turn is independent. No other fields or formatting.

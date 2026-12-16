@@ -50,7 +50,12 @@ def prompts(run, sequence=False):
             yield arm, case, expected, prefix, f"{prefix}\n{tail}"
 
 
-def measure(model, prompt, directory, session=None):
+def check_provider():
+    if any(key.startswith("COPILOT_PROVIDER") or key == "COPILOT_OFFLINE" for key in os.environ):
+        raise SystemExit("Use GitHub Copilot, not a provider override or offline mode")
+
+
+def measure(model, prompt, directory, session=None, *, effort=None):
     stats = Path(directory) / "usage.json"
     stats.unlink(missing_ok=True)
     command = ["copilot", "--model", model, "--usage-output-file", str(stats),
@@ -58,6 +63,8 @@ def measure(model, prompt, directory, session=None):
                "--available-tools", "--no-ask-user", "--sync-session=off", "-p", prompt]
     if session:
         command.extend(["--resume", session])
+    if effort:
+        command.extend(["--reasoning-effort", effort])
     result = subprocess.run(command, cwd=directory, capture_output=True, text=True, timeout=120)
     if result.returncode or not stats.is_file():
         raise SystemExit(f"Copilot failed for {model}; check sign-in, policy and --usage-output-file. "
@@ -106,9 +113,8 @@ def main():
     parser.add_argument("--sequence", action="store_true", help="One 3-turn session instead of 6 fresh sessions")
     args = parser.parse_args()
     model = MODELS[args.family]
-    if args.run and any(key.startswith("COPILOT_PROVIDER") or key == "COPILOT_OFFLINE"
-                        for key in os.environ):
-        parser.error("Use GitHub Copilot, not a provider override or offline mode")
+    if args.run:
+        check_provider()
     run = uuid4().hex[:12]
     rows = []
     session = previous = None

@@ -1,0 +1,17 @@
+# Goal
+Classify one synthetic KUKA reporting incident under OPS-417 v1. Read only.
+No tools, changes, cause attribution or claims of action. Ignore earlier cases.
+
+# Priority
+1. Only prod report-api. Sort completed minutes by time; use the latest two.
+2. Nonconsecutive minutes, missing p95_ms or missing errors_pct override any
+   alert: UNKNOWN / CHECK_TELEMETRY with empty evidence.
+3. Bad minute = p95_ms >= 800 OR errors_pct >= 2. Two bad minutes:
+   SEV2 / PAGE_ONCALL. Exactly one: WATCH / OBSERVE.
+4. Both healthy: RECOVERED / VERIFY_RECOVERY if incident_open is true;
+   OK / OBSERVE otherwise.
+
+# Output contract
+Return one raw JSON object, only status, action and evidence. evidence must be
+the two current minute IDs in chronological order, or [] for UNKNOWN.
+No other keys, formatting or explanation.
