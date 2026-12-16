@@ -1,0 +1,47 @@
+"""Small, read-only MCP stdio server for the workshop. No external packages."""
+import json
+import sys
+from pathlib import Path
+
+ticket = json.loads(Path(__file__).with_name("ticket.json").read_text())
+tool = {
+    "name": "get_ticket",
+    "description": "Read one fictional reporting ticket by exact ID.",
+    "inputSchema": {
+        "type": "object", "required": ["ticket_id"], "additionalProperties": False,
+        "properties": {"ticket_id": {"type": "string"}},
+    },
+}
+
+
+def dispatch(method, params):
+    if method == "initialize":
+        return {"result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}},
+                           "serverInfo": {"name": "backlog", "version": "1.0.0"}}}
+    if method == "ping":
+        return {"result": {}}
+    if method == "tools/list":
+        return {"result": {"tools": [tool]}}
+    if method == "tools/call":
+        if not isinstance(params, dict) or params.get("name") != tool["name"]:
+            return {"error": {"code": -32602, "message": "Expected get_ticket"}}
+        found = params.get("arguments") == {"ticket_id": ticket["id"]}
+        text = json.dumps(ticket) if found else "Unknown ticket or invalid arguments"
+        return {"result": {"isError": not found, "content": [{"type": "text", "text": text}]}}
+    return {"error": {"code": -32601, "message": "Method not found"}}
+
+
+if __name__ == "__main__":
+    for line in sys.stdin:
+        try:
+            request = json.loads(line)
+        except json.JSONDecodeError:
+            reply = {"id": None, "error": {"code": -32700, "message": "Parse error"}}
+        else:
+            if not isinstance(request, dict) or request.get("jsonrpc") != "2.0" or "method" not in request:
+                reply = {"id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+            elif "id" not in request:
+                continue
+            else:
+                reply = {"id": request["id"], **dispatch(request["method"], request.get("params", {}))}
+        print(json.dumps({"jsonrpc": "2.0", **reply}), flush=True)

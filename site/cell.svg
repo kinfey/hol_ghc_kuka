@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+ <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#4a5464"/></pattern></defs>
+ <path fill="url(#grid)" d="M0 0h480v300H0z"/>
+ <g fill="none" stroke="#b1b3b5" stroke-width="2"><path d="M16 259H464M47 258v-19h114v19M278 259v-58h161v58M265 200h188M336 153v22l-8 9m8-9 9 9"/></g>
+ <g stroke="#ff5800" fill="none" stroke-linecap="round"><path d="M104 215l54-144" stroke-width="48"/><path d="M158 71l132 40" stroke-width="38"/><path d="M290 111l46 39" stroke-width="23"/></g>
+ <g fill="#23282f" stroke="#ff5800" stroke-width="9"><circle cx="104" cy="215" r="28"/><circle cx="158" cy="71" r="28"/><circle cx="290" cy="111" r="17"/></g>
+ <g fill="white" font-family="Arial,sans-serif"><text x="285" y="44" font-size="30" font-weight="bold">10,000 ms</text><text x="287" y="67" font-size="14" letter-spacing="3">L2 / REVIEW</text><text x="26" y="285" font-size="13" letter-spacing="3">RD-417    /    SIMULATION</text></g>
+</svg>

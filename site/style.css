@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+body{margin:0;color:#23282f;font:19px/1.6 "KUKA Bulo","KUKA-Bulo","Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+header,nav,section,footer{padding-inline:max(6vw,(100vw - 1240px)/2);display:flex;align-items:center}
+header{height:76px;justify-content:space-between}header b{font-size:34px;letter-spacing:-2px}span{color:#ff5800}
+a{color:inherit;text-decoration-color:#ff5800;text-underline-offset:5px}a:hover{color:#a33800}
+nav{gap:4vw;background:#f7f7f8;font-size:16px;flex-wrap:wrap}nav a{padding:15px 0;text-decoration:none;border-bottom:4px solid transparent}nav a[aria-current]{border-color:#ff5800}
+section{background:#23282f;color:white;min-height:340px;gap:4%;padding-block:42px;justify-content:space-between}
+section img{width:39%}section strong,small{font-size:14px;letter-spacing:1px}section strong{color:#ffa473}
+h1,h2{line-height:1.12;letter-spacing:-.03em}h1{font-size:clamp(38px,5vw,76px);margin:20px 0}h2{font-size:clamp(26px,3vw,40px);margin:64px 0 24px;border-top:2px solid #dbdcdd;padding-top:24px}
+main{margin:42px auto 90px;width:min(90%,950px);overflow-wrap:anywhere}main img{display:block;max-width:100%;margin:28px auto}
+blockquote,aside{border-left:5px solid #ff5800;background:#f7f7f8;margin:30px 0;padding:10px 26px}
+pre{background:#23282f;color:white;padding:44px 22px 22px;white-space:pre-wrap;position:relative;overflow-wrap:anywhere}
+code{font: .88em/1.6 ui-monospace,Consolas,monospace}p code,td code{background:#ececeb;padding:2px 4px}
+button{position:absolute;right:10px;top:8px;background:#fff;border:0;cursor:pointer;padding:6px 14px}button:hover{background:#ffac80}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:17px}th,td{padding:14px;text-align:left;vertical-align:top;border-bottom:1px solid #dbdcdd;min-width:110px}th,footer{background:#23282f;color:white}tr:nth-child(even){background:#f7f7f8}
+aside div{display:grid;grid-template-columns:28% 55% auto;gap:8px;align-items:center}meter{width:100%;height:30px}meter::-webkit-meter-optimum-value{background:#ff5800}
+footer{padding-block:32px;font-size:15px}footer a:hover{color:#ffa473}
+@media(max-width:740px){section{display:block}section img{width:100%;max-height:205px;margin-top:20px}nav{gap:0}nav a{width:50%;padding:8px 0;font-size:14px}body{font-size:17px}aside{padding:10px}aside div{font-size:13px}footer{display:block}}

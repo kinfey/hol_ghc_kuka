@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "backlog": {
+      "type": "local",
+      "command": "python3",
+      "args": ["03-agent/mcp_server.py"],
+      "tools": ["get_ticket"]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+[
+  ["A", 9999, "OK"],
+  ["B", 10000, "REVIEW"],
+  ["C", 10001, "REVIEW"],
+  ["D", null, "UNKNOWN"],
+  ["E", -1, "UNKNOWN"],
+  ["F", true, "UNKNOWN"],
+  ["G", 10000.0, "UNKNOWN"],
+  ["H", "10000", "UNKNOWN"]
+]
