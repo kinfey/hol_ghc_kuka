@@ -69,14 +69,15 @@ for zh in (False, True):
 </div><script type="application/json" id="practice-data">{practice_json}</script><script defer src="{base}review.js"></script>"""
             html = html.replace("<!-- workbench -->", panel)
         nav = ""
-        labels = tr(["Live session", "Lab: Fusion", "Lab: Prompt cache", "Lab: Custom agent"],
-                    ["现场分享", "选修：模型选择", "选修：提示词缓存", "选修：自定义智能体"])
+        labels = tr(["Live session", "Model choice", "Prompts & cache", "Custom agents"],
+                    ["现场分享", "模型选择", "提示词与缓存", "自定义智能体"])
         for i, path in enumerate(labs):
             url = base + tr("", "zh/") + (path + "/" if path else "")
             active = 'aria-current="page"' if number == i else ""
             nav += f'<a {active} href="{url}">{i:02}　{labels[i]}</a>'
         other = base + tr("zh/", "") + (lab + "/" if lab else "")
-        clock = ["08:00 — 09:00", "08:00 — 08:20", "08:20 — 08:35", "08:35 — 09:00"][number]
+        banner = (tr("3 EXAMPLES　 /　 OPTIONAL LAB", "三个实例　 /　 选修实验") if number
+                  else tr("60 MINUTES　 /　 NO SETUP", "60 分钟　 /　 无需安装"))
         chart = ""
         if number == 1:
             chart = f"""<aside><strong>{tr("Model cost · USD per 1,000 attempts or workflows","模型成本 · 每千次尝试或流程（美元）")}</strong>
@@ -88,7 +89,7 @@ for zh in (False, True):
 <title>{title} · RD-417</title><link rel="stylesheet" href="{base}style.css">
 <header><b>RD<span>/</span>417</b><a href="{other}" lang="{tr('zh-CN','en')}">{tr('简体中文','English')}</a></header>
 <nav>{nav}</nav><section><div><small>KUKA　 /　 {tr('VIRTUAL COMMISSIONING','虚拟调试')}　 +　 GitHub Copilot App</small>
-<h1>{title}</h1><strong>{clock + '　 /　 LEVEL 300' if number else tr('60 MINUTES　 /　 NO SETUP', '60 分钟　 /　 无需安装')}</strong></div>
+<h1>{title}</h1><strong>{banner}</strong></div>
 <img src="{base}cell.svg" alt="{tr('Simulated cell and the 10,000 ms review boundary','模拟工作站与 10000 毫秒复核边界')}"></section>
 <main>{html}{chart}</main>
 <footer>RD-417　 /　 {tr('Independent training scenario · synthetic data','独立教学案例 · 合成数据')}　 /　 <a href="https://github.com/kinfey/hol_ghc_kuka">GitHub ↗</a></footer>

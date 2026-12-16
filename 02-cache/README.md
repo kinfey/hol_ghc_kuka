@@ -1,8 +1,57 @@
-# Does Copilot reuse the shift dossier?
+# Write prompts that survive a change of evidence
 
-[Home](../README.md) · [简体中文](README.zh-CN.md) · **20–35 min / Level 300**
+[Home](../README.md) · [简体中文](README.zh-CN.md) · **No setup for the examples**
 
-At 08:20 KUKA’s virtual commissioning team has a reporting incident, not just a slow prompt. Can reviewers reuse a long dossier across L1/L2 investigations without carrying yesterday’s verdict forward? Python remains the authority for production metrics. Here the model acts as an independent reviewer of conflicting revisions.
+## Best practices · Three ways to avoid a confident mistake
+
+Use the App model picker with Fusion off to keep the model fixed. Start each example in a fresh session. These are techniques to try, not exclusive features of either model family.
+
+### 1 · Claude: teach a boundary with a contrasting pair
+
+Instead of “find duplicate orders,” separate the rule, examples and new records. Change only one field between the examples.
+
+```text
+<rule>Duplicate only if both order ID and revision match.</rule>
+<examples>A/r1 + A/r1 → DUPLICATE; A/r1 + A/r2 → UPDATE.</examples>
+<case>B/r3 + B/r4</case>
+<query>Return the label and the field that decides it. Cite only B.</query>
+```
+
+**Check:** UPDATE, because the revision changed from 3 to 4. **Pro tip:** reverse the test by changing only `B/r4` to `B/r3`. If the label does not flip, do not add more prose; check whether the rule and examples disagree.
+
+### 2 · GPT: put exceptions before urgency
+
+Try a short zero-shot contract before adding examples. Compare with “prioritize this urgent ticket.”
+
+```text
+Triage in order: missing service name → NEED_INFO; otherwise confirmed outage
+→ P1; otherwise → REVIEW. Return only JSON with status and missing_field.
+Ticket: “URGENT. Nobody can connect.” Service: not supplied.
+```
+
+**Check:** `{"status":"NEED_INFO","missing_field":"service"}`. “Urgent” cannot supply the missing service. **Pro tip:** keep an ambiguous ticket out of your examples as a blind test. A valid JSON shape does not prove the decision is correct.
+
+### 3 · Context and cache: reuse the policy, not the last answer
+
+Choose either model. Send these as **two separate turns in one conversation**. Keep the model, reasoning effort and tools unchanged.
+
+```text
+For every new build, use only its own evidence. PASS requires tests and
+approval. Otherwise HOLD and name what is missing. Build 81: tests passed,
+approval recorded. Return build ID and verdict.
+```
+
+```text
+Build 82: tests passed. No approval recorded.
+```
+
+**Check:** 81 PASS, 82 HOLD — missing approval. **Pro tip:** append the new facts rather than pasting the whole policy again. Start fresh for a new policy or access scope. A saved turn is not proof of a cache hit; the measured control below checks actual counters. Never infer savings from these short prompts.
+
+## Apply it at KUKA · Two desks, one report
+
+**Optional lab · 20–35 min / Level 300**
+
+At 08:20 KUKA’s virtual commissioning team has a reporting incident. Apply the revision pair to R&D, the missing-field rule to IT and the two-turn pattern to both. Can reviewers reuse a long dossier across L1/L2 investigations without carrying yesterday’s verdict forward? Python remains the authority for production metrics.
 
 **Two desks, one report.** R&D checks whether the simulated cycle was classified correctly. IT operations checks whether engineers can retrieve the report reliably. An API outage tells us nothing about the cycle time. Split into pairs by desk; use the same GitHub Copilot model within a pair, one person per prompt style. Compare desks at the end. Use recorded counters during class. Optional CLI measurements are separate from the App and consume Copilot quota; no vendor keys or direct endpoints.
 

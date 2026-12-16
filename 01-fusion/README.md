@@ -1,8 +1,54 @@
-# Who should review the boundary?
+# Choose a model by the work you can verify
 
-[English home](../README.md) · [简体中文](README.zh-CN.md) · **00–20 min / Level 300**
+[English home](../README.md) · [简体中文](README.zh-CN.md) · **No setup for the examples**
 
-The KUKA spot-welding simulation team receives two inconsistent reports from one shift. Why does L2 lose B in a three-row reproduction? Why does changing delivery order change the full report? Keep this lab read-only: the broken starter is evidence for Lab 03.
+## Best practices · Three everyday decisions
+
+In Copilot App, open a fresh Interactive session for each example. The presenter can show the expected results without a live call. These are selection heuristics, not benchmark results.
+
+### 1 · MAI Code 2 Flash: extract facts without inventing them
+
+Turn Fusion off in the model picker and choose Flash. Instead of “summarize the meeting,” ask for something you can check in seconds.
+
+```text
+Notes: QA owns the smoke test, due Friday. Update the release notes by
+Monday; no owner assigned. Export only CSV: task,owner,due.
+Use UNASSIGNED for a missing owner. Do not infer ownership from nearby text.
+```
+
+**Check:** two rows, `smoke test,QA,Friday` and `release notes,UNASSIGNED,Monday`. **Pro tip:** count rows and check a deliberately missing field before processing a batch. A plausible guess can quietly assign work to the wrong team.
+
+### 2 · MAI Code 2: make one bounded repair
+
+With Fusion off, select Code 2. Replace “clean up the parser” with a narrow change and a test that must remain green.
+
+```text
+Python: def parse_count(raw): return int(raw) or None
+Input is a nonempty string of decimal digits. "0" is a valid count.
+Suggest a one-line fix and assertions for "0" and "12". Do not edit files
+or broaden the input contract. Explain why the existing line loses zero.
+```
+
+**Check:** `return int(raw)` preserves 0 and 12. Reject a fix that returns the string `"0"` or silently accepts missing input. **Pro tip:** send just the failing assertion, signature and contract for a second pass. A full redo can erase the first pass's savings.
+
+### 3 · Fusion: investigate competing explanations
+
+Turn Fusion on. Start with Standard for a first hypothesis. If the issue crosses components, try High with the same evidence in a fresh session. You select a tier, not a particular model inside Fusion.
+
+```text
+Build 41 passed locally; CI failed. Both logged commit abc. Local used
+Python 3.12 and CI used 3.11. The dependency lock hash was not logged.
+Give two plausible causes and one check that separates them.
+Separate observed facts from hypotheses. Do not change anything.
+```
+
+**Check:** version incompatibility and dependency drift are hypotheses. Pin the same lockfile and vary only Python. **Pro tip:** compare time and credits through an accepted diagnosis, not first-token speed. A persuasive root cause without a discriminating check is not a pass.
+
+## Apply it at KUKA · One threshold or two defects?
+
+**Optional lab · 00–20 min / Level 300**
+
+The KUKA spot-welding simulation team receives two inconsistent reports from one shift. Use the extraction habit for A–H, the bounded repair habit for the comparison, and the investigation habit for replay order. Why does L2 lose B in a three-row reproduction? Why does changing delivery order change the full report? Keep this lab read-only: the broken starter is evidence for Lab 03.
 
 ## 1 · Establish ground truth (3 min)
 

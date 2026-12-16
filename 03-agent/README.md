@@ -1,10 +1,57 @@
-# Ship a report, not a robot command
+# Decide what to reuse and what to delegate
 
-[Home](../README.md) · [简体中文](README.zh-CN.md) · **35–60 min / Level 300**
+[Home](../README.md) · [简体中文](README.zh-CN.md) · **No setup for the examples**
 
-## Before the case · What is a custom agent? (5 min)
+## Best practices · Three places to put recurring work
 
-A **custom agent** is a reusable role you select in Copilot App. It combines instructions with a set of tools. It is not a trained model, a copy of your chat history or a background job. In a session, the model interprets the task, chooses an available tool if needed, reads the result and decides whether to continue or stop. The person reviewing the work still owns approval.
+A custom agent is a reusable role, not a new model. Start with the least access the job needs. These are presenter examples, not extra files attendees must install.
+
+### 1 · Shared convention: make release notes useful
+
+First try this in chat. If the team wants it across the repository, review the first two lines for `.github/copilot-instructions.md`. Keep the last line in the request.
+
+```text
+Write release notes in two lines: User impact and Verification.
+If no verification was supplied, say “not verified”. Never invent a test.
+Change: CSV export now preserves leading zeros in postal codes.
+```
+
+**Check:** postal codes keep their leading zeros; verification is `not verified`. **Pro tip:** try a second change with an actual test result. If the first change leaks into it, you saved an example as a standing rule.
+
+### 2 · Selectable role: review a change without rewriting it
+
+In a disposable checkout, save this as `.github/agents/change-reader.agent.md`. Open a fresh App session and select `change-reader`. Without setup, read the same contract aloud and predict the answer.
+
+```markdown
+---
+name: change-reader
+description: Check a proposed change for missing test evidence.
+tools: []
+---
+Use only the text supplied. No edits. If a test result is absent, return
+BLOCKED and one test to request. Otherwise quote the result and stop.
+```
+
+Send `CSV export preserves 00123. Ready to ship?` **Check:** BLOCKED; request a round-trip test preserving `00123`. Add `Test result: 00123 exported and reimported unchanged.` Expect the quote, not a release. **Pro tip:** an empty tool list is deliberate. A role working from supplied text needs neither a shell nor file access.
+
+### 3 · Current facts: retrieve a ticket instead of remembering it
+
+Use only an approved, read-only MCP connection. Rehearse without one: hide the **mock result** until the audience predicts the stop condition. `DOC-12` is fictional, not in the lab server.
+
+```text
+Use the approved ticket lookup for DOC-12. The draft cites revision 2.
+Report the returned revision and whether the draft is current.
+If no lookup is available or no ticket is found, stop as UNVERIFIED.
+Do not update the ticket.
+```
+
+**Mock result:** `{"id":"DOC-12","revision":3}` → stale draft. Without a tool result the answer is UNVERIFIED, not “probably 3.” **Pro tip:** inspect the actual tool arguments and response. A server connection is not permission to update business records.
+
+## Apply it at KUKA · Build a read-only reviewer (5 min)
+
+**Optional lab · 35–60 min / Level 300**
+
+For the KUKA exercise, combine the three ideas: a consistent evidence format, a selectable reviewer and a current ticket lookup. Start with file reading only. In a session, the model interprets the task, chooses an available tool if needed, reads the result and decides whether to continue or stop. The person reviewing the work still owns approval.
 
 | Decision | Where it belongs | What changes |
 |---|---|---|

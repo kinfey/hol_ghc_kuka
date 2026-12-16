@@ -1,18 +1,18 @@
-# The missing 10 seconds
+# Nine ways to get more from GitHub Copilot
 
 [简体中文](README.zh-CN.md) · [Session site](https://kinfey.github.io/hol_ghc_kuka/) · **60 minutes · All experience levels · No setup**
 
-**GitHub Copilot App · Live session** — [20 slides with speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
+**GitHub Copilot App · Live session** — [29 slides with speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
 
-A KUKA simulation report marks exactly 10 seconds as OK. The review rule says **10 seconds or more**. Would you change one character, or ask why replaying the same shift changes the numbers? The presenter operates Copilot. Vote in chat or just pick an answer privately. No installation, sign-in or company data needed. This is a fictional reporting exercise.
+Start with a familiar task. What should Copilot do when meeting notes omit an owner, a ticket sounds urgent or someone wants to ship without a test? Each topic opens with **three examples**, then applies the same habits to a fictional KUKA simulation report. The presenter operates Copilot. Vote in chat or privately. No installation, sign-in or company data needed.
 
-| Minutes | What you decide |
-|---|---|
-| 00–05 | Would you trust the green report? |
-| 05–20 | When does a quick model save work, and when should you escalate? |
-| 20–35 | Two bad readings: page someone or check the missing minute? |
-| 35–50 | What should a reusable agent be allowed to do? |
-| 50–60 | Q&A. Choose one habit to try on your next task. |
+| Minutes | Open the examples | Apply them at KUKA |
+|---|---|---|
+| 00–05 | Vote: what takes longest to check? | Pick your acceptance check |
+| 05–20 | [Model choice: meeting notes, a zero-count bug, a CI failure](01-fusion/README.md) | Does one comparison fix a whole shift? |
+| 20–35 | [Prompts: duplicate orders, urgent tickets, build approvals](02-cache/README.md) | Page someone or check the missing minute? |
+| 35–50 | [Agents: release notes, test evidence, ticket revisions](03-agent/README.md) | Which tools should a reviewer have? |
+| 50–60 | Q&A and one habit to try tomorrow | Compare time and quality |
 
 <!-- card-start -->
 ## Three prompts to try tomorrow
