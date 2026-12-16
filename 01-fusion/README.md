@@ -1,10 +1,10 @@
 # Choose a model by the work you can verify
 
-[English home](../README.md) · [简体中文](README.zh-CN.md) · **No setup for the examples**
+[English home](../README.md) · [简体中文](README.zh-CN.md) · **Hands-on · 00–20 min / Level 300**
 
-## Best practices · Three everyday decisions
+## 0 · Best practices: three model decisions (3 min)
 
-In Copilot App, open a fresh Interactive session for each example. The presenter can show the expected results without a live call. These are selection heuristics, not benchmark results.
+From the clone root, open a fresh Copilot App Interactive session per example. Send the prompt before running the Python reference in a terminal. Record `model / prediction / actual / correction`. For a timed group, split A–C across three people, then share results. The runs below check behavior, not model speed or cost.
 
 ### 1 · MAI Code 2 Flash: extract facts without inventing them
 
@@ -15,6 +15,14 @@ Notes: QA owns the smoke test, due Friday. Update the release notes by
 Monday; no owner assigned. Export only CSV: task,owner,due.
 Use UNASSIGNED for a missing owner. Do not infer ownership from nearby text.
 ```
+
+**1A · Run [owners.py](examples/owners.py).** Compare the CSV with the App reply. In a scratch copy replace `None` with `"Docs"` and rerun. Only the second owner should change.
+
+```bash
+python 01-fusion/examples/owners.py
+```
+
+<!-- demo: owners.py -->
 
 **Check:** two rows, `smoke test,QA,Friday` and `release notes,UNASSIGNED,Monday`. **Pro tip:** count rows and check a deliberately missing field before processing a batch. A plausible guess can quietly assign work to the wrong team.
 
@@ -29,6 +37,14 @@ Suggest a one-line fix and assertions for "0" and "12". Do not edit files
 or broaden the input contract. Explain why the existing line loses zero.
 ```
 
+**1B · Run [count.py](examples/count.py).** In a scratch copy replace the body of `parse_count` with the App suggestion. Rerun. Restore `or None` to see the assertion fail on `"0"`, then remove it.
+
+```bash
+python 01-fusion/examples/count.py
+```
+
+<!-- demo: count.py -->
+
 **Check:** `return int(raw)` preserves 0 and 12. Reject a fix that returns the string `"0"` or silently accepts missing input. **Pro tip:** send just the failing assertion, signature and contract for a second pass. A full redo can erase the first pass's savings.
 
 ### 3 · Fusion: investigate competing explanations
@@ -42,15 +58,23 @@ Give two plausible causes and one check that separates them.
 Separate observed facts from hypotheses. Do not change anything.
 ```
 
-**Check:** version incompatibility and dependency drift are hypotheses. Pin the same lockfile and vary only Python. **Pro tip:** compare time and credits through an accepted diagnosis, not first-token speed. A persuasive root cause without a discriminating check is not a pass.
+**1C · Run [builds.py](examples/builds.py).** Read down lock-A, then compare both locks at 3.11. Ask Copilot which lock hash it would request next. This matrix simulates package requirements; it does not run two Python installations.
+
+```bash
+python 01-fusion/examples/builds.py
+```
+
+<!-- demo: builds.py -->
+
+**Check:** only 3.11 with lock-A is incompatible. The real CI lock is still unknown. **Pro tip:** compare time and credits through an accepted diagnosis, not first-token speed. A persuasive root cause without a discriminating check is not a pass.
 
 ## Apply it at KUKA · One threshold or two defects?
 
-**Optional lab · 00–20 min / Level 300**
+**Handoff:** keep the missing-field check, the zero regression and the one-variable comparison. Apply them to invalid readings, threshold equality and replay order.
 
 The KUKA spot-welding simulation team receives two inconsistent reports from one shift. Use the extraction habit for A–H, the bounded repair habit for the comparison, and the investigation habit for replay order. Why does L2 lose B in a three-row reproduction? Why does changing delivery order change the full report? Keep this lab read-only: the broken starter is evidence for Lab 03.
 
-## 1 · Establish ground truth (3 min)
+## 1 · Establish ground truth (2 min)
 
 ```bash
 cat 03-agent/ticket.json 01-fusion/cases.json 03-agent/service.py
@@ -63,7 +87,7 @@ Read each case as `[id, input, expected]`. Before asking a model, predict what P
 
 `01-fusion/shift.py` builds 2,000 base cycles, 100 corrections, 50 equivalent deliveries, two conflicts and two malformed corrections. Seeds 417 and 418 change arrival order, not facts. L1 reviews change from 161 to 157. The degraded feed adds ten invalid L2 winners yet the starter says PASS. **Do not ship a threshold-only patch.**
 
-## 2 · Route with Fusion (6 min)
+## 2 · Route with Fusion (5 min)
 
 In a new **Interactive** App session click the current model below the prompt. Switch **Copilot Fusion** on, select **Fusion Standard**, then click outside. Paste this prompt. Allow only reads of the named files. Time until the final answer, not the preview.
 
@@ -91,7 +115,7 @@ Fusion selects the pattern per request: **Single** runs once; **Cascade** has a 
 
 **Score the review separately:** one point each for composite identity `(layout, cycle)`, max revision before validation, normalized tie collapse, conflict/invalid isolation and a per-layout gate. Reject any answer that averages conflicts or silently restores an older valid record. A global gate hides a local outage: 14/2,000 = 0.7% overall, but L2 alone reaches 12/1,000 = 1.2%.
 
-## 3 · Pin MAI for repeatable tasks (6 min)
+## 3 · Pin MAI for repeatable tasks (5 min)
 
 Start a fresh App session for each comparison. Click the model control, switch **Copilot Fusion off**, hover over the current model and select **MAI Code 2 Flash**. Repeat the first prompt verbatim. Repeat with **MAI Code 2**. Check the selection each time: the App can remember your choice for future sessions. Keep files, reasoning effort where available, and output format identical. Fresh sessions avoid carrying over the answer; they do not guarantee a cold provider cache.
 

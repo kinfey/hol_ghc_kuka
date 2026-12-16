@@ -56,6 +56,14 @@ Python 现有逻辑：ms > 10000 返回 REVIEW，否则 OK。只有非负整数�
 
 以下是**独立的另一小时动手实验**，参加分享会不需要准备环境。[简体中文实验课件](slides/RD-417-ZH.pptx) · [English lab deck](slides/RD-417-EN.pptx)
 
+**每个实验从第 0 步开始。** 九个例子都包含 Copilot App 任务、可执行 Python、预期结果和输入变化。网页版点击“展开 Python 代码与实跑结果”可查看参考运行。脚本只用标准库，不调用模型。限时 60 分钟时，三人并行分做 A/B/C，交换结果再进入 KUKA 案例。个人自学可按自己的节奏完成全部九题。
+
+| 实验 | A | B | C |
+|---|---|---|---|
+| [01 · 模型](01-fusion/README.zh-CN.md) | [提取负责人](01-fusion/examples/owners.py) | [保留零值](01-fusion/examples/count.py) | [对比 CI 环境](01-fusion/examples/builds.py) |
+| [02 · 提示词](02-cache/README.zh-CN.md) | [订单版本](02-cache/examples/orders.py) | [工单分级](02-cache/examples/triage.py) | [构建审批](02-cache/examples/approvals.py) |
+| [03 · 智能体](03-agent/README.zh-CN.md) | [发布说明](03-agent/examples/notes.py) | [CSV 往返测试](03-agent/examples/roundtrip.py) | [工单查询核对](03-agent/examples/revision.py) |
+
 早上 8 点，KUKA 虚拟调试团队要比较汽车点焊工作站的两套布局。[KUKA iiQWorks.Sim](https://www.kuka.com/en-de/products/robot-systems/software/planning-project-engineering-service-safety/iiqworks-sim-robot-simulation-software) 支持在虚拟环境中分析工艺与节拍。本案例虚构了一个下游报表流程：布局 L1 产生 A（9999 毫秒），L2 产生 B 和 C（10000 和 10001 毫秒），D–H 用于验证导入质量。这些是归一化教学记录，不是 KUKA 导出格式。
 
 夜间报表把 B 标成 OK。更严重的是，同样的 **2154 条事件**换个顺序重放，复核队列竟然变了。两个适配器使用不同单位，修订迟到，同版数据也会冲突。你要在 **GitHub Copilot App** 中区分边界错误和乱序漂移，通过 Copilot 实测上下文复用，并阻止故障班次覆盖合格报表。A–H 只是八条最小契约检查，不是完整班次。
@@ -81,6 +89,12 @@ python3 -m venv .venv
 source .venv/bin/activate
 python --version
 python 03-agent/check_mcp.py
+```
+
+实验三开始前，在仓库根目录执行以下命令，准备指令与角色专用的干净副本。3A–3B 在 App 中单独打开输出的文件夹，3C 再切回原副本。原终端保持在仓库根目录。
+
+```bash
+practice=$(mktemp -d) && git clone --local . "$practice" && echo "$practice"
 ```
 
 应看到 `stdio OK` 和 `RD-000 rejected`。登录桌面 App，选择 **Sessions + → Open local folder**，打开克隆目录。检查仓库后再授予信任。在输入框下方选择 **This computer → Current checkout → Interactive**。全程使用同一副本，编辑前停止之前的会话。新工作树不会继承未提交的实验文件。打开模型选择器确认模型可用。终端代码块在仓库根目录执行，先激活虚拟环境。预留本机端口 8417。初始测试**故意失败**。

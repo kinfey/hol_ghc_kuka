@@ -1,8 +1,10 @@
 """Build a bilingual static site from the eight learner guides."""
 from pathlib import Path
+from html import escape
 import json
 import re
 import shutil
+import subprocess
 import sys
 
 import markdown
@@ -28,6 +30,18 @@ for scenario in ("code", "ops"):
 practice_json = json.dumps(practice).replace("<", "\\u003c")
 
 labs = ["", "01-fusion", "02-cache", "03-agent"]
+examples = {}
+for lab in labs[1:]:
+    guide = (Path(lab) / "README.md").read_text()
+    for name in re.findall(r"<!-- demo: ([a-z]+\.py) -->", guide):
+        script = Path(lab) / "examples" / name
+        result = subprocess.run([sys.executable, "-I", str(script)], check=True,
+                                stdout=subprocess.PIPE, text=True, timeout=10)
+        examples[script] = (script.read_text(), result.stdout)
+        target = out / script
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(script, target)
+
 for zh in (False, True):
     def tr(en, cn):
         return cn if zh else en
@@ -55,6 +69,15 @@ for zh in (False, True):
         html = re.sub(r'(?<=href)="([^"]+)"|(?<=src)="([^"]+)"', lambda m: link(m) if m[1]
                       else f'="{base}assets/{Path(m[2]).name}"', html)
         html = html.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+
+        def show_example(match):
+            code, output = examples[src.parent / "examples" / match[1]]
+            return (f'<details class="demo"><summary>{tr("Show Python and recorded output", "展开 Python 代码与实跑结果")}</summary>'
+                    f'<pre><code>{escape(code)}</code></pre>'
+                    f'<strong>{tr("Python output at site build · not a Copilot response", "网站构建时的 Python 输出 · 非 Copilot 回答")}</strong>'
+                    f'<pre><code>{escape(output)}</code></pre></details>')
+
+        html = re.sub(r"<!-- demo: ([a-z]+\.py) -->", show_example, html)
         if number == 2:
             panel = f"""<div id="practice">
 <strong>{tr('Prompt workbench · copy into Copilot App', '提示词工作台 · 复制到 Copilot App')}</strong>
@@ -76,7 +99,7 @@ for zh in (False, True):
             active = 'aria-current="page"' if number == i else ""
             nav += f'<a {active} href="{url}">{i:02}　{labels[i]}</a>'
         other = base + tr("zh/", "") + (lab + "/" if lab else "")
-        banner = (tr("3 EXAMPLES　 /　 OPTIONAL LAB", "三个实例　 /　 选修实验") if number
+        banner = (tr("3 PYTHON EXERCISES　 /　 HANDS-ON LAB", "三个 Python 练习　 /　 动手实验") if number
                   else tr("60 MINUTES　 /　 NO SETUP", "60 分钟　 /　 无需安装"))
         chart = ""
         if number == 1:

@@ -1,10 +1,10 @@
 # Write prompts that survive a change of evidence
 
-[Home](../README.md) · [简体中文](README.zh-CN.md) · **No setup for the examples**
+[Home](../README.md) · [简体中文](README.zh-CN.md) · **Hands-on · 20–35 min / Level 300**
 
-## Best practices · Three ways to avoid a confident mistake
+## 0 · Best practices: challenge three predictions (3 min)
 
-Use the App model picker with Fusion off to keep the model fixed. Start each example in a fresh session. These are techniques to try, not exclusive features of either model family.
+Use the App model picker with Fusion off. Start each example in a fresh session, except for follow-ups within it. Send the prompts, then run the references from the clone root. Record `input changed / expected / actual / mismatch`. Split A–C across three people when timed. These are techniques to try, not exclusive model features.
 
 ### 1 · Claude: teach a boundary with a contrasting pair
 
@@ -17,7 +17,15 @@ Instead of “find duplicate orders,” separate the rule, examples and new reco
 <query>Return the label and the field that decides it. Cite only B.</query>
 ```
 
-**Check:** UPDATE, because the revision changed from 3 to 4. **Pro tip:** reverse the test by changing only `B/r4` to `B/r3`. If the label does not flip, do not add more prose; check whether the rule and examples disagree.
+**2A · Select Claude and run [orders.py](examples/orders.py).** Send the case above, then replace only `B/r4` with `B/r3`. Compare both labels with the first two lines. For line 3 add a rule: different IDs mean DIFFERENT_ORDER. Test `B/r3 + C/r3`.
+
+```bash
+python 02-cache/examples/orders.py
+```
+
+<!-- demo: orders.py -->
+
+**Check:** UPDATE → DUPLICATE → DIFFERENT_ORDER. **Pro tip:** if the first label does not flip, do not add more prose; check whether the rule and examples disagree.
 
 ### 2 · GPT: put exceptions before urgency
 
@@ -29,7 +37,15 @@ Triage in order: missing service name → NEED_INFO; otherwise confirmed outage
 Ticket: “URGENT. Nobody can connect.” Service: not supplied.
 ```
 
-**Check:** `{"status":"NEED_INFO","missing_field":"service"}`. “Urgent” cannot supply the missing service. **Pro tip:** keep an ambiguous ticket out of your examples as a blind test. A valid JSON shape does not prove the decision is correct.
+**2B · Select GPT and run [triage.py](examples/triage.py).** Append `Service: export. Outage unconfirmed. Use null for no missing field.` Then change only the confirmation to true. Compare the three JSON objects in order.
+
+```bash
+python 02-cache/examples/triage.py
+```
+
+<!-- demo: triage.py -->
+
+**Check:** NEED_INFO → REVIEW → P1. “Urgent” cannot supply the missing service. **Pro tip:** keep an ambiguous ticket out of your examples as a blind test. A valid JSON shape does not prove the decision is correct.
 
 ### 3 · Context and cache: reuse the policy, not the last answer
 
@@ -45,17 +61,25 @@ approval recorded. Return build ID and verdict.
 Build 82: tests passed. No approval recorded.
 ```
 
-**Check:** 81 PASS, 82 HOLD — missing approval. **Pro tip:** append the new facts rather than pasting the whole policy again. Start fresh for a new policy or access scope. A saved turn is not proof of a cache hit; the measured control below checks actual counters. Never infer savings from these short prompts.
+**2C · Run [approvals.py](examples/approvals.py).** Compare each turn with its own build number. In a scratch copy add `"approval"` to build 82 only. Send the same correction to the App and rerun the copy. Both should now pass.
+
+```bash
+python 02-cache/examples/approvals.py
+```
+
+<!-- demo: approvals.py -->
+
+**Check:** originally 81 PASS, 82 HOLD — missing approval. **Pro tip:** append the new facts rather than pasting the whole policy again. Start fresh for a new policy or access scope. A saved turn is not proof of a cache hit; the measured control below checks actual counters. Never infer savings from these short prompts.
 
 ## Apply it at KUKA · Two desks, one report
 
-**Optional lab · 20–35 min / Level 300**
+**Handoff:** pick one incorrect or borderline answer. Keep it as a regression case before comparing cache reads.
 
 At 08:20 KUKA’s virtual commissioning team has a reporting incident. Apply the revision pair to R&D, the missing-field rule to IT and the two-turn pattern to both. Can reviewers reuse a long dossier across L1/L2 investigations without carrying yesterday’s verdict forward? Python remains the authority for production metrics.
 
 **Two desks, one report.** R&D checks whether the simulated cycle was classified correctly. IT operations checks whether engineers can retrieve the report reliably. An API outage tells us nothing about the cycle time. Split into pairs by desk; use the same GitHub Copilot model within a pair, one person per prompt style. Compare desks at the end. Use recorded counters during class. Optional CLI measurements are separate from the App and consume Copilot quota; no vendor keys or direct endpoints.
 
-## 1 · Design the control in the App (3 min)
+## 1 · Design the control in the App (2 min)
 
 Start an Interactive session. Switch Fusion **off** so that model changes cannot explain differences. Choose your assigned Copilot model. Ask:
 
@@ -103,7 +127,7 @@ The first two arms are interleaved by case. A random batch ID separates runs. Th
 
 **OpenAI / GPT:** start zero-shot. Replace “explain every step” with an ordered decision contract: filter → check continuity → classify → emit only `status`, `action`, `evidence`. In code, INVALID takes priority over CONFLICT. When a check fails, test one change in a fresh arm: “After filtering, require a timestamp difference of exactly 60 seconds; otherwise return UNKNOWN, CHECK_TELEMETRY and [].” Keep all four inputs. Do not assume the rewrite works.
 
-## 3 · Check quality before cache counters (4 min)
+## 3 · Check quality before cache counters (3 min)
 
 ```bash
 python 02-cache/ops_check.py
@@ -157,7 +181,7 @@ The instrument verifies `providerId=copilot`, the pinned model, no requested too
 
 Moving the ID alone delivered **no observed extra reads** in fresh sessions. The first turn already had reads: Copilot adds instructions and tool context. Resuming showed more reads and fewer writes, but also changed history and prompt size. This is not proof of a guaranteed hit, a provider-specific breakpoint, or percentage savings. GPT’s early follow-ups took 4,291 API ms versus 4,427 resumed: extra reads did not beat every latency baseline.
 
-## 4 · Decide how to run the review queue (3 min)
+## 4 · Decide how to run the review queue (2 min)
 
 **Claude lane:** make revision precedence explicit, separate immutable rules from evidence with headings, and ask for a single verdict. Keep the same tool definitions. For **GPT**, name the output enum, put the priority rule before the examples, append only the new trace, and state that a previous answer is not evidence. Keep the measured prompts identical across models for the baseline; test wording changes in a separate run. Neither lane exposes direct control over vendor cache TTL or keys in this exercise.
 

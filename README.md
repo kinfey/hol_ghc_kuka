@@ -58,6 +58,14 @@ Ticket RD-417: “Review starts at 10000 ms.”
 
 The rest of this page is a **separate hands-on hour**. No attendee setup is needed for the live session. [English lab deck](slides/RD-417-EN.pptx) · [简体中文实验课件](slides/RD-417-ZH.pptx)
 
+**Start with step 0 in each lab.** All nine examples include a Copilot App task, runnable Python, an expected result and a changed input. On Pages, expand **Show Python and recorded output** for the reference run. The scripts use only the standard library and never call a model. For the 60-minute track, three people run A/B/C in parallel, compare results, then continue to the KUKA case. Solo learners can run all nine at their own pace.
+
+| Lab | A | B | C |
+|---|---|---|---|
+| [01 · Models](01-fusion/README.md) | [Extract owners](01-fusion/examples/owners.py) | [Keep zero](01-fusion/examples/count.py) | [Compare CI environments](01-fusion/examples/builds.py) |
+| [02 · Prompts](02-cache/README.md) | [Order revisions](02-cache/examples/orders.py) | [Triage](02-cache/examples/triage.py) | [Build approvals](02-cache/examples/approvals.py) |
+| [03 · Agents](03-agent/README.md) | [Release notes](03-agent/examples/notes.py) | [CSV round trip](03-agent/examples/roundtrip.py) | [Ticket lookup checks](03-agent/examples/revision.py) |
+
 At 08:00 a KUKA virtual commissioning team compares two layouts of a simulated automotive spot-welding cell. [KUKA iiQWorks.Sim](https://www.kuka.com/en-de/products/robot-systems/software/planning-project-engineering-service-safety/iiqworks-sim-robot-simulation-software) supports virtual process and cycle-time analysis. In this fictional downstream study, layout L1 produces A (9,999 ms), L2 produces B and C (10,000 and 10,001 ms), and D–H test the importer. These are normalized teaching records, not a KUKA export format.
 
 The overnight report marks B as OK. Worse, replaying the same **2,154 events** changes the review queue. The two adapters disagree on units, corrections arrive late and some revisions conflict. Use **GitHub Copilot App** to separate the boundary bug from delivery-order drift, measure context reuse through Copilot, and stop a degraded shift from replacing a good report. A–H are eight small contract checks, not the shift dataset.
@@ -83,6 +91,12 @@ python3 -m venv .venv
 source .venv/bin/activate
 python --version
 python 03-agent/check_mcp.py
+```
+
+Before Lab 03, create a clean practice copy for the instructions and agent profile. Run this from the clone root. Open the printed folder separately in the App for 3A–3B, then switch back to the original clone for 3C. Keep the original terminal at the clone root.
+
+```bash
+practice=$(mktemp -d) && git clone --local . "$practice" && echo "$practice"
 ```
 
 Expect `stdio OK` and `RD-000 rejected`. In the App, sign in → **Sessions + → Open local folder** → select the clone. Inspect the repository before trusting it. Below the prompt choose **This computer → Current checkout → Interactive**. Use the same checkout throughout; stop earlier sessions before editing. New worktrees will not inherit uncommitted lab files. Open the model control and check availability. Run shell blocks in a terminal at the clone root with the environment activated. Reserve port 8417. The starter tests are **deliberately red**.

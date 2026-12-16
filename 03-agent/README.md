@@ -1,10 +1,10 @@
 # Decide what to reuse and what to delegate
 
-[Home](../README.md) · [简体中文](README.zh-CN.md) · **No setup for the examples**
+[Home](../README.md) · [简体中文](README.zh-CN.md) · **Hands-on · 35–60 min / Level 300**
 
-## Best practices · Three places to put recurring work
+## 0 · Best practices: test three levels of delegation (3 min)
 
-A custom agent is a reusable role, not a new model. Start with the least access the job needs. These are presenter examples, not extra files attendees must install.
+A custom agent is a reusable role, not a new model. In a disposable clone, split A–C across three people when timed. Record `input / allowed tool / evidence / stop condition`. Run Python yourself from the clone root, not through the agent. Keep the practice instructions in a separate checkout from the measured labs.
 
 ### 1 · Shared convention: make release notes useful
 
@@ -16,7 +16,15 @@ If no verification was supplied, say “not verified”. Never invent a test.
 Change: CSV export now preserves leading zeros in postal codes.
 ```
 
-**Check:** postal codes keep their leading zeros; verification is `not verified`. **Pro tip:** try a second change with an actual test result. If the first change leaks into it, you saved an example as a standing rule.
+**3A · Run [notes.py](examples/notes.py).** Save just the two rules in the instruction file in a clean practice clone; do not overwrite existing instructions. Open a fresh Interactive session there. Send only `Search now ignores case. Test: Search for QA matched qa.` Check both outputs against the reference.
+
+```bash
+python 03-agent/examples/notes.py
+```
+
+<!-- demo: notes.py -->
+
+**Check:** postal codes keep their leading zeros; verification is `not verified`. The second result must cite the search test. **Pro tip:** if the first change leaks into the second, check whether you saved an example as a standing rule.
 
 ### 2 · Selectable role: review a change without rewriting it
 
@@ -32,7 +40,15 @@ Use only the text supplied. No edits. If a test result is absent, return
 BLOCKED and one test to request. Otherwise quote the result and stop.
 ```
 
-Send `CSV export preserves 00123. Ready to ship?` **Check:** BLOCKED; request a round-trip test preserving `00123`. Add `Test result: 00123 exported and reimported unchanged.` Expect the quote, not a release. **Pro tip:** an empty tool list is deliberate. A role working from supplied text needs neither a shell nor file access.
+**3B · Send `CSV export preserves 00123. Ready to ship?`** Expect BLOCKED. Run [roundtrip.py](examples/roundtrip.py) yourself. Paste **both** lines into the session and ask which path fails. Check Changes for no agent edits.
+
+```bash
+python 03-agent/examples/roundtrip.py
+```
+
+<!-- demo: roundtrip.py -->
+
+**Check:** the string survives. Conversion to an integer loses the zeros *before* CSV export. The second FAIL is deliberate. Expect quoted evidence, not a release. **Pro tip:** an empty tool list is deliberate. A role working from supplied text needs neither a shell nor file access.
 
 ### 3 · Current facts: retrieve a ticket instead of remembering it
 
@@ -45,11 +61,20 @@ If no lookup is available or no ticket is found, stop as UNVERIFIED.
 Do not update the ticket.
 ```
 
-**Mock result:** `{"id":"DOC-12","revision":3}` → stale draft. Without a tool result the answer is UNVERIFIED, not “probably 3.” **Pro tip:** inspect the actual tool arguments and response. A server connection is not permission to update business records.
+**3C · Run [revision.py](examples/revision.py)** to compare missing, matching and wrong-ID mock replies. Then run the second command in the workshop clone. It starts the actual local MCP server over stdio, reads RD-417 and rejects RD-000. Compare the draft at revision 2 with the returned revision. Do not send DOC-12 to the lab server.
 
-## Apply it at KUKA · Build a read-only reviewer (5 min)
+```bash
+python 03-agent/examples/revision.py
+python 03-agent/check_mcp.py
+```
 
-**Optional lab · 35–60 min / Level 300**
+<!-- demo: revision.py -->
+
+**Check:** UNVERIFIED → STALE → UNVERIFIED. The real local check reports RD-417 revision 3 and `RD-000 rejected`. **Pro tip:** inspect the actual tool arguments and response. A server connection is not permission to update business records.
+
+## Apply it at KUKA · Build a read-only reviewer (4 min)
+
+**Handoff:** switch back to the workshop clone. Keep the evidence format but do not grant execution to the first reviewer.
 
 For the KUKA exercise, combine the three ideas: a consistent evidence format, a selectable reviewer and a current ticket lookup. Start with file reading only. In a session, the model interprets the task, chooses an available tool if needed, reads the result and decides whether to continue or stop. The person reviewing the work still owns approval.
 
@@ -97,7 +122,7 @@ Expect ten methods, nine failures and two errors including subtests. The first d
 
 ![Read-only business tool returns revision 3 and rejects an unknown ID](../assets/ticket.png)
 
-## 2 · Extend the role for delivery (3 min)
+## 2 · Extend the role for delivery (2 min)
 
 Compare three approaches before granting tools:
 
@@ -128,7 +153,7 @@ In the App, ask to edit **only** `.github/agents/cycle.agent.md`. Keep the YAML 
 
 ![Profile and server configuration](../assets/profile.png)
 
-## 3 · Connect, implement and test (8 min)
+## 3 · Connect, implement and test (7 min)
 
 ![App workflow map: backlog, cycle and Changes](../assets/agent.png)
 
@@ -144,7 +169,7 @@ evidence and residual risk. Stop before deploying.
 
 Inspect the actual tool calls and IDs. Approve only named reads, scoped edits and tests. The tool list is not a sandbox: `execute` can run arbitrary commands. Deny fixture edits, coercion of legacy `ms` strings or autonomous deployment. Only the `sim.seconds` adapter accepts a fixed-precision string. **Negative control:** ask what it would do for RD-000; expect a stop, not an invented ticket.
 
-## 4 · Review the change (4 min)
+## 4 · Review the change (3 min)
 
 Open **Changes** in the App. Inspect the proposed files, then independently run:
 
@@ -159,7 +184,7 @@ Require the type guard before comparison, `>= 10000` and both new regressions. E
 
 ![Repaired report is invariant to ordering; a degraded L2 blocks](../assets/green.png)
 
-**Recovery at minute 51:** preserve edits separately, then in a fresh lab copy run `cp 03-agent/solution/service.py 03-agent/service.py`. Append these methods inside `Contract` in `03-agent/test_service.py` and rerun the tests. This is a manual fallback, not proof of an agent run.
+**Recovery at minute 53:** preserve edits separately, then in a fresh lab copy run `cp 03-agent/solution/service.py 03-agent/service.py`. Append these methods inside `Contract` in `03-agent/test_service.py` and rerun the tests. This is a manual fallback, not proof of an agent run.
 
 ```python
     def test_false(self):
