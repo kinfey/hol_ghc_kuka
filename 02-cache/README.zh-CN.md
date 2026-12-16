@@ -1,56 +1,72 @@
-# 一份规则，三条不同的记录
+# Copilot 能否复用夜班分析资料？
 
 [首页](../README.zh-CN.md) · [English](README.md) · **第 20–35 分钟 / Level 300**
 
-8:20，KUKA 报表组希望逐条解释模拟点焊节拍。L1 和 L2 共用规则，但记录编号不同。能否避免反复处理整份规则，同时**不复用上一次的判定**？继续使用前一节的 A（9999）、B（10000）和 D（空值）。
+8:20，KUKA 虚拟调试组正处理报表事故。复核 L1 和 L2 的异常时，怎样复用长篇资料，又不把上一条结论当成下一条的证据？生产指标仍由 Python 确定性计算，模型只负责独立复核存在版本冲突的记录。
 
-## 1 · 找到第一个不同的位置（3 分钟）
+**只使用 GitHub Copilot 模型。** 在 GitHub Copilot App 主持分析，Python 调用已登录的 GitHub Copilot CLI 采集可计量的独立回合，并非直接读取桌面会话。没有厂商直连请求，也不需要厂商密钥。`--run` 消耗 Copilot 额度。建议两人分组，一人测 Claude Haiku 5.5，一人测 GPT-5.6 Luna。每组九次提示，不自动重试。
 
-新建桌面 App 会话，在输入框下方选择 Flash 或 Fusion Standard，发送下方提示。对照 `policy`、`examples`、`payload` 和 `send` 检查回答。300 条合成示例用于构造足够长的共享上下文。生产中应先删减无用示例。简单数值判定交给 Python，不需要大模型；本实验用它隔离分析假设中的报表解释流程成本。
+## 1 · 在 App 中设计对照组（3 分钟）
 
-```text
-只读 02-cache/probe.py。分别推演有无 --early-id 时的 A、B 请求。
-列出第一个不同字段、两家厂商的缓存边界和用量字段。
-不要运行代码、读取环境变量或调用 API。
-```
+新建 Interactive 会话，**关闭 Fusion**，避免路由换模影响归因。选择分配到的 Copilot 模型，发送：
 
 ```text
-对照组：id=A | 规则 | 示例 | id=A cycle_ms=9999
-        id=B | 规则 | 示例 | id=B cycle_ms=10000
-实验组：规则 | 示例 | id=A cycle_ms=9999
-        规则 | 示例 | id=B cycle_ms=10000
+只读取 02-cache/probe.py 和 03-agent/ticket.json，不编辑，不执行其他操作。
+追踪 B、D、A 三次请求。哪些字段移动了？Copilot 还可能加入哪些上下文？
+哪组比较受到会话历史的干扰？先推演标签，再对照预期列表。
 ```
 
-对照组故意在开头重复编号。前缀缓存无法跳过这个差异。将指令、工具定义及其顺序、示例和输出格式固定，把记录、时间戳和追踪编号放在最后。规则有变更时应显式升级版本，不能为了命中而继续使用旧规则。
+共享资料包含 RD-417 规则和 96 条已解决记录。这里的 B、D、A 是**探针编号**，不是实验 01 的单值输入。B：r2 的 10.000 秒覆盖 r1 的 9950 毫秒 → REVIEW。D：同为 r2 却出现两个不同值 → QUARANTINE。A：迟到的 r1 为 10100 毫秒，不能覆盖 r2 的 9999 毫秒 → OK。
 
-## 2 · 两家模型分别做对照（5 分钟）
+| 组别 | 会话边界 | 改变的变量 |
+|---|---|---|
+| early | 三个独立新会话 | 记录编号放在资料之前 |
+| stable | 三个独立新会话 | 记录编号和当前数据放在末尾 |
+| resume | 同一会话连续三轮 | 资料只发一次，后续仅追加新问题 |
+
+前两组按用例交替发送。随机批次号区分各次运行。指纹只覆盖本地前缀；resume 中它标识初始资料，不代表不断增长的完整历史。指纹相同**不等于**真实命中。
+
+## 2 · 采集真实计数（5 分钟）
+
+在 App 当前副本的终端中选**一组**执行。第一行只预览，不发请求。后两行仅限已批准账号，使用 GitHub 默认提供方，不允许 BYOK 覆盖。
 
 ```bash
-python 02-cache/probe.py anthropic --early-id
-python 02-cache/probe.py anthropic
-python 02-cache/probe.py openai --early-id
-python 02-cache/probe.py openai
+python 02-cache/probe.py claude
+python 02-cache/probe.py claude --run
+python 02-cache/probe.py claude --sequence --run
 ```
 
-![编号提前与固定前缀的离线对照结果](../assets/cache.png)
+```bash
+python 02-cache/probe.py gpt
+python 02-cache/probe.py gpt --run
+python 02-cache/probe.py gpt --sequence --run
+```
 
-八位哈希是**本地前缀字符串**的指纹，不是厂商缓存键。两个对照组都应出现三个不同指纹，`read=0,0,0`。两个实验组都重复 `5955986b`，模拟读数为 `read=0,2048,2048`。标签依次是 `OK, REVIEW, UNKNOWN`。离线样例预设标签和读数，不衡量推理质量或延迟。三次请求命中两次；在 6144 个**模拟前缀** token 中读取 4096 个。真实请求含动态后缀，请求命中率和 token 命中率可能不同。
+成功后分别输出 `.measurements/` 下的文件路径。把本组两个路径用空格分隔，追加到 `python 02-cache/compare.py` 后执行。不要混用多次重复实验。后续回合的汇总排除第一条 B。若缺少 CLI、模型或额度，可以用以下命令读取**已记录的实测数据**，不能当作自己的在线运行。
 
-## 3 · 审查请求边界（4 分钟）
+```bash
+python 02-cache/compare.py 02-cache/copilot-2026-12-16.json
+```
 
-| 问题 | Anthropic Messages | OpenAI Responses |
-|---|---|---|
-| 固定什么？ | 顺序为工具 → 系统 → 消息。最后一个静态系统块设置 `cache_control: {"type":"ephemeral"}`。 | 本例 `gpt-4.1-mini` 先放完整的 developer 消息，再用单独的 user 消息传入变量。 |
-| 怎样复用？ | 显式断点覆盖到标记块末尾。默认有效期 5 分钟；可选 1 小时，写入更贵。 | 本模型自动匹配。稳定的 `prompt_cache_key` 帮助路由，不能代替内容匹配。不要逐条换键。 |
-| 如何确认？ | 分开看 `usage.cache_creation_input_tokens`、`cache_read_input_tokens` 和普通 `input_tokens`。 | `usage.input_tokens_details.cached_tokens` **已包含在** `input_tokens` 中。短横线表示探针未使用独立写入计数。 |
-| 为什么没命中？ | 前缀太短、工具变化或缓存过期。直连 Sonnet 4.6 至少需要 1024 个可缓存 token。 | 共同部分太短、缓存被淘汰或路由压力大。门槛和写入选项随模型变化，不要把本例直接套到新模型。 |
+![汇总 18 条已核实的 GitHub Copilot 实际响应](../assets/cache.png)
 
-只比较三份各 2048 token 的共享前缀**输入成本**，忽略后缀。按 Claude 五分钟示例倍率，三次写入为 `3 × 1.25 = 3.75` 个基础单位，不缓存为 3，一写两读为 `1.25 + 2 × 0.10 = 1.45`。只写不读反而更贵。本例 OpenAI 普通输入按总输入减缓存读取计价，再加上读取费用。若模型单独收取写入费，还要拆出写入部分。输出仍需重新生成和计费。上述 API 字段不能直接配置 Copilot Fusion。
+## 3 · 解读与直觉相反的结果（4 分钟）
 
-## 4 · 主动破坏一次命中（3 分钟）
+探针检查 `providerId=copilot`、指定模型、无工具请求、单次模型调用和严格匹配的标签。通过 Copilot 的 `--usage-output-file` 读取 `modelMetrics[模型].usage.cacheReadTokens` 和 `cacheWriteTokens`。本次 CLI 在恢复会话时返回累计值，应减去前一轮快照，不能直接累加。字段缺失不等于零。API 毫秒数不等于端到端耗时。
 
-只修改 B 的静态前缀。在循环调用 `payload` 前插入同级语句 `if ticket == "B": prefix = "v2 " + prefix`。重跑两家实验组。预期离线读取为 `0,0,2048`：D 回到 A 的前缀。删除刚加的行。若全部未命中，检查是否每轮都改动了共享规则。
+| Copilot 实测 · 2026-12-16 | early 后两轮读取 | stable 后两轮读取 | resume 后两轮读取 | stable → resume 写入 |
+|---|---:|---:|---:|---:|
+| Claude Haiku 5.5 | 36,214 | 36,214 | 61,572 | 24,929 → 607 |
+| GPT-5.6 Luna | 21,318 | 21,318 | 38,551 | 17,167 → 145 |
 
-可选实测，不占课堂时间：仅在获得授权且由密钥管理器注入 `ANTHROPIC_API_KEY` 或 `OPENAI_API_KEY` 后，为上面的命令追加 `--live`。每次运行会发送三次付费合成请求。串行执行，固定模型和配置，比较标签和实际读取量。首条可能已经命中，也可能全部未命中；先核对长度、版本、有效期和历史流量，再判断节省金额。密钥不能粘贴到对话中或提交到仓库。
+独立新会话中，仅把编号移到末尾**没有观察到额外读取**。首轮本身已有读取，Copilot 还会加入指令和工具上下文。恢复会话后读取增加、写入下降，但历史和请求长度也变了。不能把它解释成必然命中、厂商断点或固定省钱比例。GPT 的 early 后两轮 API 耗时 4291 毫秒，resume 为 4427 毫秒，更多缓存读取并不保证比所有基线都快。
 
-[Anthropic 缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [OpenAI 缓存](https://developers.openai.com/api/docs/guides/prompt-caching) · [下一节：发布](../03-agent/README.zh-CN.md)
+## 4 · 决定下一班如何复核（3 分钟）
+
+**Claude 组：** 清楚写出版本优先级，用标题隔开固定规则和证据，要求单个判定结果，保持工具定义稳定。**GPT 组：** 明确输出枚举，把优先级放在示例之前，只追加新记录，声明上一轮答案不是证据。基线阶段两家模型使用同一提示词；改写策略另开一轮比较。本实验不会直接设置厂商缓存有效期或缓存键。
+
+在 App 中提出：`分别比较每个模型后两轮的读取量、写入量和 API 毫秒数。哪些变化会使复用不再合适？为下一班推荐会话边界。` 合格答案应在规则版本、权限或项目改变时新建会话。生产试点需要跨多个独立班次轮换实验顺序，统计错误答案和 p95 延迟，再比较每个合格判定的实际计费额度。不同分词器的原始 token 数不能合并排名。
+
+**中止条件：** 模型不符、计数重置、多次调用或标签错误都使本批失效。预实验中 GPT 曾把两个等价的 r2 表达误判为冲突。正式基线将此边界交给实验 03 的确定性测试，不把错误回答算成节省。
+
+[Copilot 编程调用](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference) · [Copilot 计费](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) · [下一节：发布](../03-agent/README.zh-CN.md)

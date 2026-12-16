@@ -11,7 +11,7 @@ python -m unittest discover -s 03-agent -v
 python 03-agent/check_mcp.py
 ```
 
-Expect two test methods, with four failing subtests (B, E, F, G) and two errors (D, H). This is intentional. The second command launches the Python server over stdio, negotiates MCP, lists tools, reads RD-417 and verifies rejection of RD-000. Confirm revision 3 and AC1–4. Stop if either check differs.
+Expect ten methods, nine failures and two errors including subtests. The first defect is scalar validation. The second is order-dependent resolution, which lets stale readings overwrite corrections. The second command negotiates MCP over stdio, reads RD-417 and L2/20, and rejects RD-000 and a Boolean cycle ID. Confirm revision 3 and read AC1–7 in `03-agent/ticket.json`.
 
 ![Starter subtest failures and errors, tracebacks omitted](../assets/red.png)
 
@@ -27,7 +27,14 @@ Compare three approaches before granting tools:
 | General agent | Workspace and enabled tools | May change unrelated files; inspect every diff |
 | `cycle` + MCP | Named lookup, exact revision and fixed cases | Narrow tool list, red/green evidence, separate human deployment |
 
-The **model** reasons; the **agent** sets the procedure; **MCP** supplies a typed business operation. A different model cannot fix a stale ticket. Inspect `backlog.json` and `mcp_server.py`: only `get_ticket(ticket_id)` exists, no tracker write or deploy tool. The sample stands in for an internal backlog adapter.
+The **model** reasons; the **agent** sets the procedure; **MCP** supplies business evidence. Inspect `backlog.json` and `mcp_server.py`: `get_ticket(ticket_id)` supplies policy and `inspect_cycle(layout, cycle)` supplies independent raw arrivals. Neither can write or deploy. Before using the agent, predict these L2 outcomes:
+
+| Cycle | Evidence | Required behavior |
+|---|---|---|
+| 7 | Two different r1 readings | CONFLICT, never average |
+| 13 | A good r1 and malformed r3 | INVALID, no fallback |
+| 20 | 9705 ms r1, 10.000 seconds r2 | REVIEW at 10000 ms |
+| 40 | r2 from both adapters | Collapse after normalization, count once |
 
 ```bash
 mkdir -p .github/agents
@@ -46,12 +53,14 @@ In the App, ask to edit **only** `.github/agents/cycle.agent.md`. Keep the YAML 
 Open **Settings → project → Repository customizations → MCP servers**. Inspect the command for `backlog` before enabling it. Start a fresh **This computer → Current checkout → Interactive** session. Select **cycle** in the prompt’s agent picker (or type `/agent`). If absent, reopen the project and check policy and filenames. If the desktop environment cannot find Python, put the absolute paths from `which python3` and `pwd` into `.mcp.json` for the command and script, then restart the session. Keep local paths out of Git. Send:
 
 ```text
-Deliver RD-417 revision 3. Retrieve it via backlog/get_ticket, not a pasted copy.
-Reproduce the defect before coding. Preserve the eight cases. Add a False test.
-Show AC evidence, remaining risk and the stage command. Stop before deployment.
+Read RD-417 r3 via backlog/get_ticket and inspect L2/7,13,20,40 via inspect_cycle.
+Reproduce first. Repair classify and resolve without touching pipeline or fixtures.
+Use max revision, then INVALID before CONFLICT, then one normalized value.
+Add tests for False and a malformed tie. Prove order invariance. Show AC1–7
+evidence and residual risk. Stop before deploying.
 ```
 
-Inspect the actual tool call and ID. Approve only the named read, scoped edits and test commands. Do not enable broad auto-approval. The tool list is not a sandbox: `execute` can run arbitrary commands. If the agent proposes editing fixtures, accepting numeric strings or deploying, deny it. **Negative control:** ask what it would do for RD-000; expect a stop, not an invented ticket.
+Inspect the actual tool calls and IDs. Approve only named reads, scoped edits and tests. The tool list is not a sandbox: `execute` can run arbitrary commands. Deny fixture edits, coercion of legacy `ms` strings or autonomous deployment. Only the `sim.seconds` adapter accepts a fixed-precision string. **Negative control:** ask what it would do for RD-000; expect a stop, not an invented ticket.
 
 ## 4 · Review the change (4 min)
 
@@ -61,22 +70,33 @@ Open **Changes** in the App. Inspect the proposed files, then independently run:
 git status --short
 git diff -- 03-agent
 python -m unittest discover -s 03-agent -v
+python 03-agent/audit.py
 ```
 
-Require the type guard before comparison, `>= 10000`, unchanged cases and an explicit `False → UNKNOWN` regression. Expect three green methods with the new test, and `AWAITING HUMAN`. The screenshot shows the **two-method reference baseline** before adding that regression.
+Require the type guard before comparison, `>= 10000` and both new regressions. Expect **12 green methods** and `AWAITING HUMAN`. Check that `pipeline.py` normalizes decimal seconds without binary floating-point rounding. For each layout 998 valid cycles put nearest-rank p95 at rank 949 (index 948). Neither quarantines nor replays contribute to that denominator. The report hash covers the canonical layout summaries, not the input sequence.
 
-![Reference service passes the original two tests](../assets/green.png)
+![Repaired report is invariant to ordering; a degraded L2 blocks](../assets/green.png)
 
-**Recovery at minute 51:** if blocked, preserve any edits separately, then in a fresh lab copy run `cp 03-agent/solution/service.py 03-agent/service.py`. In `03-agent/test_service.py` append this method inside `Contract` and rerun the tests. This is a manual fallback, not proof of an agent run.
+**Recovery at minute 51:** preserve edits separately, then in a fresh lab copy run `cp 03-agent/solution/service.py 03-agent/service.py`. Append these methods inside `Contract` in `03-agent/test_service.py` and rerun the tests. This is a manual fallback, not proof of an agent run.
 
 ```python
     def test_false(self):
         self.assertEqual(classify(False), "UNKNOWN")
+
+    def test_invalid_tie(self):
+        from service import resolve
+        self.assertEqual(resolve([(2, None), (2, 9750)]), (None, "INVALID"))
 ```
 
 ## 5 · Human release and smoke test (4 min)
 
-Only after reviewing the diff, run the first command yourself. It retests a snapshot and publishes a **static JSON report** on loopback. The flag records intent for the exercise, not production access control.
+After diff review, simulate the adapter outage. This must exit nonzero with `BLOCK: empty layout or quarantine above 1%`. L2 now isolates 12 of 1,000; L1 still passes. Do not proceed if it succeeds.
+
+```bash
+python 03-agent/deploy.py --approve RD-417 --degraded
+```
+
+The normal release retests a candidate snapshot, checks the full shift against `expected.json`, binds loopback and atomically replaces the static report. The flag is a lab confirmation, not production authorization.
 
 ```bash
 python 03-agent/deploy.py --approve RD-417
@@ -85,11 +105,11 @@ python 03-agent/deploy.py --approve RD-417
 From a second terminal:
 
 ```bash
-curl -fsS http://127.0.0.1:8417/report.json
+python 03-agent/smoke.py
 ```
 
 ![HTTP response after staging](../assets/stage.png)
 
-Verify `A=OK`, `B=C=REVIEW`, `D–H=UNKNOWN`. No HTTP 200 alone counts as acceptance. Stop with Ctrl+C; confirm curl can no longer connect. If the port is busy, stop only your own previous lab instance. For rollback restore the last reviewed version in a fresh copy, retest and restage; never release the broken starter. Production would require independent CI, authenticated approval and versioned artifacts.
+Verify 158/264 reviews, p95 10068/10133 ms and two quarantines per layout. Repeat the degraded command in the second terminal and rerun smoke: the original digest must survive. Stop with Ctrl+C. A production rollout would require independent CI, signed baselines, authenticated approval and versioned rollback. This bounded shift replay does not implement streaming watermarks or durable exactly-once processing.
 
 [App customizations](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) · [Agent configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration) · [MCP tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) · [Debrief](../README.md)

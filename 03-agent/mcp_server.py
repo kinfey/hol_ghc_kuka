@@ -3,6 +3,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01-fusion"))
+from shift import events
+
 ticket = json.loads(Path(__file__).with_name("ticket.json").read_text())
 tool = {
     "name": "get_ticket",
@@ -10,6 +13,15 @@ tool = {
     "inputSchema": {
         "type": "object", "required": ["ticket_id"], "additionalProperties": False,
         "properties": {"ticket_id": {"type": "string"}},
+    },
+}
+trace_tool = {
+    "name": "inspect_cycle",
+    "description": "Read raw synthetic shift arrivals for one layout and cycle.",
+    "inputSchema": {
+        "type": "object", "required": ["layout", "cycle"], "additionalProperties": False,
+        "properties": {"layout": {"enum": ["L1", "L2"], "type": "string"},
+                       "cycle": {"type": "integer", "minimum": 1, "maximum": 1000}},
     },
 }
 
@@ -21,8 +33,16 @@ def dispatch(method, params):
     if method == "ping":
         return {"result": {}}
     if method == "tools/list":
-        return {"result": {"tools": [tool]}}
+        return {"result": {"tools": [tool, trace_tool]}}
     if method == "tools/call":
+        if isinstance(params, dict) and params.get("name") == "inspect_cycle":
+            args = params.get("arguments")
+            if (not isinstance(args, dict) or set(args) != {"layout", "cycle"}
+                    or args["layout"] not in ("L1", "L2") or type(args["cycle"]) is not int
+                    or not 1 <= args["cycle"] <= 1000):
+                return {"error": {"code": -32602, "message": "Invalid cycle or layout"}}
+            matches = [r for r in events() if r["layout"] == args["layout"] and r["cycle"] == args["cycle"]]
+            return {"result": {"content": [{"type": "text", "text": json.dumps(matches)}]}}
         if not isinstance(params, dict) or params.get("name") != tool["name"]:
             return {"error": {"code": -32602, "message": "Expected get_ticket"}}
         found = params.get("arguments") == {"ticket_id": ticket["id"]}

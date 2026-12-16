@@ -2,17 +2,20 @@
 
 [English home](../README.md) · [简体中文](README.zh-CN.md) · **00–20 min / Level 300**
 
-The KUKA spot-welding simulation team has eight samples but hundreds of similar reports to review. L2 has two cycles at or above the review threshold. Why did only C appear? Spend reasoning on the disputed rule, not on formatting every row. Keep this lab read-only: the broken starter is evidence for Lab 03.
+The KUKA spot-welding simulation team receives two inconsistent reports from one shift. Why does L2 lose B in a three-row reproduction? Why does changing delivery order change the full report? Keep this lab read-only: the broken starter is evidence for Lab 03.
 
 ## 1 · Establish ground truth (3 min)
 
 ```bash
 cat 03-agent/ticket.json 01-fusion/cases.json 03-agent/service.py
+python 03-agent/audit.py
 ```
 
 Read each case as `[id, input, expected]`. Before asking a model, predict what Python does for B, D and F. B falls through because `>` excludes equality. D raises TypeError. F is `true`: Python compares it as 1 even though the contract forbids it. A solution that just adds `=` still fails.
 
-![Read the normalized L1 and L2 fixtures](../assets/cases.png)
+![Shuffling the same shift changes the output, and the degraded feed wrongly passes](../assets/drift.png)
+
+`01-fusion/shift.py` builds 2,000 base cycles, 100 corrections, 50 equivalent deliveries, two conflicts and two malformed corrections. Seeds 417 and 418 change arrival order, not facts. L1 reviews change from 161 to 157. The degraded feed adds ten invalid L2 winners yet the starter says PASS. **Do not ship a threshold-only patch.**
 
 ## 2 · Route with Fusion (6 min)
 
@@ -29,14 +32,18 @@ and required label for A–H. Return CSV: id,actual,expected,AC. No prose.
 Hover over the answer, then its **ⓘ** icon. Record the displayed main agent model, credits if exposed, seconds, and correct rows out of eight. This is not a complete subagent ledger. Reopen the model control, choose **Fusion High** and send this follow-up in the same conversation:
 
 ```text
-Review the claim “changing > to >= fixes RD-417”. Find a counterexample
-for type handling and one for units. Give the smallest correct predicate,
-one regression not in A–H, and the release risk. No edits. Under 100 words.
+Read 01-fusion/shift.py, 03-agent/pipeline.py and service.py in 03-agent.
+Contrast seeds 417/418 using the audit output below. Trace L2 cycles 7, 13,
+20 and 40. Explain why changing > to >= cannot make the report deterministic.
+Propose an order-independent reducer and an invariant for the degraded gate.
+Do not edit. Return evidence, not a patch. [Paste audit output]
 ```
 
 **Decision:** Standard picks one model for routine classification. High is justified when a plausible fix crosses the parser, tests and report. Max is for an unresolved, high-impact design dispute, e.g. conflicting time units across three importers; do not spend it on CSV. Fast is not an App tier. The tier is not a permissions switch.
 
 Fusion selects the pattern per request: **Single** runs once; **Cascade** has a judge accept or escalate a draft; **Critique** combines independent reviews before revision. You cannot force a pattern or pin MAI inside Fusion. Inspect any exposed timeline/model details; record “not shown” otherwise. Additional calls cost time and credits. Check for `type(ms) is int`, rejection of `False`, and the difference between 10 ms and 10 seconds. Never silently infer units.
+
+**Score the review separately:** one point each for composite identity `(layout, cycle)`, max revision before validation, normalized tie collapse, conflict/invalid isolation and a per-layout gate. Reject any answer that averages conflicts or silently restores an older valid record. A global gate hides a local outage: 14/2,000 = 0.7% overall, but L2 alone reaches 12/1,000 = 1.2%.
 
 ## 3 · Pin MAI for repeatable tasks (6 min)
 
@@ -60,6 +67,6 @@ The inputs are **uncached**, cached and output tokens, not total input plus cach
 
 Flash costs $0.001140 vs $0.011200. A full Code redo makes it **$0.012340**, more than starting with Code. At 20% full redos the mean is $0.003380; at about 89.8% the saving disappears. This assumes equal token volumes and no human cost. For Fusion sum actual billed calls, accounting for applicable discounts, not a guessed MAI rate.
 
-**Handoff:** keep the policy fixed and move the changing record to the end. Can the next shift reuse the expensive part of the prompt?
+**Handoff:** send the five invariants, not 2,154 raw rows, to the next reviewer. Keep the policy fixed and move the changing record to the end. Can the next shift reuse the expensive part of the prompt?
 
 [App model picker](https://docs.github.com/en/copilot/how-tos/github-copilot-app/choose-a-model) · [Fusion mechanics](https://docs.github.com/en/copilot/concepts/models/copilot-fusion) · [Check current rates](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) · [Next: cache](../02-cache/README.md)

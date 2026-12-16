@@ -1,0 +1,17 @@
+{
+  "events": 2154,
+  "layouts": {
+    "L1": {
+      "cycles": 1000, "valid": 998, "review": 158, "p95_ms": 10068,
+      "quarantine": [{"cycle": 7, "reason": "CONFLICT"}, {"cycle": 13, "reason": "INVALID"}],
+      "gate": "PASS"
+    },
+    "L2": {
+      "cycles": 1000, "valid": 998, "review": 264, "p95_ms": 10133,
+      "quarantine": [{"cycle": 7, "reason": "CONFLICT"}, {"cycle": 13, "reason": "INVALID"}],
+      "gate": "PASS"
+    }
+  },
+  "sha256": "a828e6f4559c02f2a422be602b72e6bb01ecef54e49ae5f38eeddc9ab6502a89",
+  "publishable": true
+}

@@ -11,7 +11,7 @@ python -m unittest discover -s 03-agent -v
 python 03-agent/check_mcp.py
 ```
 
-初始有两个测试方法，四个子用例断言失败（B、E、F、G），两个抛出异常（D、H）。这是预期结果。第二条命令通过标准输入输出启动 Python 服务，完成 MCP 协商、列出工具、读取 RD-417，并确认 RD-000 被拒绝。检查版本 3 和 AC1–4。若不符，先停止排查。
+初始十个测试方法，包含子用例在内有九个断言失败、两个异常。第一处缺陷是单值校验，第二处是按到达顺序归并，旧数据可能覆盖修订。第二条命令通过标准输入输出完成 MCP 协商，读取 RD-417、L2/20，并拒绝 RD-000 和布尔类型的周期编号。核对第 3 版，再阅读 `03-agent/ticket.json` 的 AC1–7。
 
 ![初始子用例的失败和异常，省略堆栈](../assets/red.png)
 
@@ -27,7 +27,14 @@ python 03-agent/check_mcp.py
 | 通用智能体 | 工作区和已启用工具 | 可能改动无关文件，需检查完整差异 |
 | `cycle` + MCP | 按编号读取、校验版本、固定用例 | 限定工具、保留红绿测试证据、人工独立部署 |
 
-**模型**负责推理，**智能体**规定流程，**MCP** 提供有明确参数的业务操作。换更强的模型并不能修复过期工单。检查 `backlog.json` 和 `mcp_server.py`，这里只有 `get_ticket(ticket_id)`，没有工单写入或部署工具。它模拟企业内部需求系统的适配器。
+**模型**负责推理，**智能体**规定流程，**MCP** 提供业务证据。检查 `backlog.json` 和 `mcp_server.py`：`get_ticket(ticket_id)` 提供规则，`inspect_cycle(layout, cycle)` 提供独立的原始到达记录。二者都不能写入或部署。调用前先预测以下 L2 周期：
+
+| 周期 | 证据 | 正确行为 |
+|---|---|---|
+| 7 | 两条 r1 数值不同 | CONFLICT，不取平均 |
+| 13 | r1 正常，r3 格式错误 | INVALID，不回退 |
+| 20 | r1 为 9705 毫秒，r2 为 10.000 秒 | 10000 毫秒，进入 REVIEW |
+| 40 | 两个适配器都发送 r2 | 归一化后合并，只计算一次 |
 
 ```bash
 mkdir -p .github/agents
@@ -46,12 +53,14 @@ cp 03-agent/backlog.json .mcp.json
 打开 **Settings → 当前项目 → Repository customizations → MCP servers**。核对 `backlog` 的启动命令后再启用。新建 **This computer → Current checkout → Interactive** 会话。在输入框的智能体菜单中选择 **cycle**（或输入 `/agent`）。若未出现，重新打开项目并检查策略和文件名。若桌面环境找不到 Python，用 `which python3` 和 `pwd` 确定绝对路径，在 `.mcp.json` 中填入解释器和脚本的绝对路径，再重启会话。本机路径不要提交到 Git。发送：
 
 ```text
-交付 RD-417 第 3 版。必须通过 backlog/get_ticket 获取，不能用粘贴副本。
-先复现再编码，保留八条用例，增加 False 回归测试。
-给出逐条验收证据、剩余风险和暂存部署命令。部署前停下。
+调用 backlog/get_ticket 获取 RD-417 第 3 版，用 inspect_cycle 查 L2 的 7、13、20、40。
+先复现，再修复 classify 和 resolve，不得修改管线或基准数据。
+先选最高版本，再按 INVALID、CONFLICT、唯一归一值的顺序判断。
+新增 False 和同版好坏值并存的回归测试，证明乱序不影响结果。
+给出 AC1–7 的证据和剩余风险，部署前停下。
 ```
 
-检查实际工具调用和编号。只批准指定的读取、限定范围的编辑和测试命令。不要开启全部自动批准。工具列表不是沙箱，`execute` 仍能运行任意命令。如果智能体要修改基准数据、接受数字字符串或自行部署，拒绝操作。**反向对照：** 问它遇到 RD-000 会怎么做，应停止而不是编造工单。
+检查实际工具调用和编号。只批准指定的读取、限定范围的编辑和测试命令。工具列表不是沙箱，`execute` 仍能运行任意命令。如果智能体要修改基准数据、把旧版 `ms` 字符串转成数字或自行部署，拒绝操作。只有 `sim.seconds` 适配器接受固定精度字符串。**反向对照：** 问它遇到 RD-000 会怎么做，应停止而不是编造工单。
 
 ## 4 · 评审改动（4 分钟）
 
@@ -61,22 +70,33 @@ cp 03-agent/backlog.json .mcp.json
 git status --short
 git diff -- 03-agent
 python -m unittest discover -s 03-agent -v
+python 03-agent/audit.py
 ```
 
-确认先判断类型再比较、使用 `>= 10000`、样本未变，并新增 `False → UNKNOWN` 回归测试。应看到三个测试方法通过，交接状态为 `AWAITING HUMAN`。截图是**尚未增加该回归用例时**参考实现的两个测试方法。
+确认先判断类型再比较、使用 `>= 10000`，并增加两条回归测试。预期 **12 个测试方法全绿**，交接状态为 `AWAITING HUMAN`。检查 `pipeline.py` 如何避免秒数转换中的二进制浮点舍入。每个布局有 998 个有效周期，按最近秩定义，p95 为第 949 个值（下标 948）。隔离和重复记录均不计入分母。摘要覆盖规范化的布局汇总，不是输入顺序。
 
-![参考实现通过原来的两个测试](../assets/green.png)
+![修复后两次重放结果一致，L2 故障被拦截](../assets/green.png)
 
-**第 51 分钟的备用路径：** 若受阻，先另存自己的修改，再在全新实验副本中运行 `cp 03-agent/solution/service.py 03-agent/service.py`。在 `03-agent/test_service.py` 的 `Contract` 类中追加以下方法，重新执行测试。这是手工备用路径，不能当作智能体运行证据。
+**第 51 分钟的备用路径：** 若受阻，先另存自己的修改，再在全新实验副本中运行 `cp 03-agent/solution/service.py 03-agent/service.py`。在 `03-agent/test_service.py` 的 `Contract` 类中追加以下两个方法，重新执行测试。这是手工备用路径，不能当作智能体运行证据。
 
 ```python
     def test_false(self):
         self.assertEqual(classify(False), "UNKNOWN")
+
+    def test_invalid_tie(self):
+        from service import resolve
+        self.assertEqual(resolve([(2, None), (2, 9750)]), (None, "INVALID"))
 ```
 
 ## 5 · 人工发布与冒烟验证（4 分钟）
 
-只有在评审差异后才亲自执行第一条命令。它会重新测试快照，再通过本机回环地址发布**静态 JSON 报表**。参数只表示本次练习中的确认意图，不是生产权限控制。
+评审差异后，先模拟适配器故障。以下命令必须以非零状态退出并显示 `BLOCK: empty layout or quarantine above 1%`。L2 隔离 12/1000，L1 仍通过。若命令成功，禁止继续发布。
+
+```bash
+python 03-agent/deploy.py --approve RD-417 --degraded
+```
+
+正常发布会重测候选快照，对照 `expected.json` 检查完整班次，绑定本机回环地址后再原子替换静态报表。参数只表示本次练习中的确认意图，不是生产权限控制。
 
 ```bash
 python 03-agent/deploy.py --approve RD-417
@@ -85,11 +105,11 @@ python 03-agent/deploy.py --approve RD-417
 另开一个终端：
 
 ```bash
-curl -fsS http://127.0.0.1:8417/report.json
+python 03-agent/smoke.py
 ```
 
 ![暂存部署后的 HTTP 响应](../assets/stage.png)
 
-核对 `A=OK`、`B=C=REVIEW`、`D–H=UNKNOWN`。仅看到 HTTP 200 不算通过。按 Ctrl+C 停止，确认 curl 无法再连接。端口占用时只停止自己的上一次实验实例。回滚应在新副本中恢复最近已评审的版本，重测后再部署，不要发布有缺陷的初始代码。生产环境还需要独立 CI、身份验证审批和带版本的制品。
+核对复核数 158/264、p95 为 10068/10133 毫秒、每个布局隔离 2 条。在第二个终端再执行故障发布，然后重跑冒烟测试，原摘要必须不变。按 Ctrl+C 停止。生产还需要独立 CI、签名基准、身份审批和版本化回滚。本例是有限班次重放，不实现流式水位线或持久化的精确一次处理。
 
 [App 自定义配置](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) · [智能体配置](https://docs.github.com/en/copilot/reference/custom-agents-configuration) · [MCP 工具](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) · [复盘](../README.zh-CN.md)

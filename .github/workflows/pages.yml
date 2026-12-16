@@ -19,6 +19,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Verify recorded Copilot evidence and release gates in a temporary clone
+        run: |
+          python -m unittest discover -s 02-cache
+          python 02-cache/compare.py 02-cache/copilot-2026-12-16.json
+          python 03-agent/check_mcp.py
+          cp -R 01-fusion 03-agent "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          cp 03-agent/solution/service.py 03-agent/service.py
+          python 03-agent/deploy.py --approve RD-417 --check-only
+          if python 03-agent/deploy.py --approve RD-417 --degraded --check-only 2>gate.log; then exit 1; fi
+          grep 'quarantine above 1%' gate.log
       - run: pip install markdown==3.8.2
       - run: python site/build.py
       - uses: actions/upload-pages-artifact@v3

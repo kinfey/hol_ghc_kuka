@@ -6,5 +6,8 @@
   "AC1": "Nonnegative JSON integer cycle_ms below 10000 returns OK.",
   "AC2": "At or above 10000 ms returns REVIEW. Use integer ms, not rounded seconds.",
   "AC3": "Null, negative, boolean, float or string returns UNKNOWN. Never coerce.",
-  "AC4": "Read-only report; deploy only to loopback staging after human review."
+  "AC4": "Read-only report; deploy only to loopback staging after human review.",
+  "AC5": "For the night shift, group by (layout, cycle). Highest revision wins, independent of arrival order. Normalize nonnegative integer ms and decimal seconds strings with exactly three decimal places to integer ms.",
+  "AC6": "Collapse equivalent winning revisions. Quarantine contradictory winners as CONFLICT and malformed winners as INVALID. Never fall back to an older good value.",
+  "AC7": "Per layout, exclude quarantined cycles from nearest-rank p95 and review counts. No valid cycles or more than 1 percent quarantined blocks publication. Report quality is not a machine acceptance decision."
 }
