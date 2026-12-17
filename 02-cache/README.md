@@ -1,10 +1,78 @@
-# Write prompts that survive a change of evidence
+# Prompts, context and cache: three different decisions
 
-[Home](../README.md) · [简体中文](README.zh-CN.md) · **Hands-on · 20–35 min / Level 300**
+[Home](../README.md) · [简体中文](README.zh-CN.md) · **Level 300**
 
-## 0 · Best practices: challenge three predictions (3 min)
+**“Make this more accurate” is not a cache setting.** A prompt defines the decision. Context supplies the available facts, including previous answers, files and tool output. A prompt cache may reuse computation for matching input, not a verified business answer. A long conversation can have excellent reuse and still apply yesterday's approval to today's build.
 
-Use the App model picker with Fusion off. Start each example in a fresh session, except for follow-ups within it. Send the prompts, then run the references from the clone root. Record `input changed / expected / actual / mismatch`. Split A–C across three people when timed. These are techniques to try, not exclusive model features.
+## Diagnose the failure before changing the prompt
+
+| Symptom | Likely problem to test | Smallest useful intervention |
+|---|---|---|
+| JSON parses but the old code is described as fixed | Desired and observed behavior were conflated | Run the old code. Require separate `observed`, `required` and evidence fields. |
+| Build 82 inherits build 81 approval | Prior context is being treated as current evidence | Pass a complete current snapshot, require matching IDs and a missing-data state. |
+| A repeated manual is still expensive | Prefix, tool definitions, routing or session history changed | Fix model, effort and tools. Compare counter deltas within one model before claiming savings. |
+
+**Use two layers.** Keep the stable scope, policy revision, unit conversions, exceptions, examples and output contract together. Append a small, complete case with its identifiers, timestamps and source. Do not put a changing trace ID above a long manual. Do not bury a policy change at the end of old history either: start fresh, restate the approved version and discard stale verdicts.
+
+## Same evidence, two prompt designs
+
+The business rule here is fictional: two consecutive bad **report-api** minutes justify a page. Errors ≥ 2% or p95 ≥ 800 ms mark a bad minute. Rows below are completed production samples; columns are ID, time, service, p95 ms and error percent. Give either prefix **the same payload**. Do not put expected answers in the live case.
+
+**Anthropic / Claude.** Separate source material, instructions and examples. Pair examples that differ only in service identity. For long material, put the documents before the question. Ask for evidence you can check, not private reasoning.
+
+```text
+<documents><source>OPS-417 v1</source><rule>
+Use the latest two completed production report-api minutes only.
+Missing metrics or a gap => UNKNOWN. Bad: p95_ms >= 800 OR errors_pct >= 2.
+Two bad => PAGE; one => WATCH; zero => OK. This is advice only.
+</rule></documents>
+<examples>Two adjacent bad API samples => PAGE.
+Replace the second with a worker sample and leave only one API sample => UNKNOWN.</examples>
+<instructions>Only use current rows. Return JSON with status and evidence
+(chronological IDs, [] for UNKNOWN). No tools.</instructions>
+```
+
+**OpenAI / GPT.** Start with an ordered zero-shot contract. Put disqualifying conditions before the action. Add a single contrastive example only if repeated errors justify it.
+
+```text
+OPS-417 v1. No tools. Classify only the current production snapshot.
+1. Filter completed report-api rows. Sort and take the latest two.
+2. If fewer than two, any metric missing, or the interval is not exactly
+   60 seconds, return {"status":"UNKNOWN","evidence":[]}.
+3. Bad = p95_ms >= 800 OR errors_pct >= 2. Count 2/1/0 => PAGE/WATCH/OK.
+Only JSON: status and evidence (two chronological IDs when known).
+```
+
+**Append this to either prefix:**
+
+```text
+Completed prod rows [id,time,service,p95_ms,errors_pct]:
+[["M04","08:04","report-api",720,2],["W05","08:05","render-worker",945,4],
+ ["M06","08:06","report-api",930,3]]
+Classify this snapshot only.
+```
+
+**Change one fact:** expect UNKNOWN with no IDs. Change `render-worker` to `report-api` and expect PAGE with `W05,M06`. The label `W05` is opaque; the service field decides. Replace 945 with `null` and expect UNKNOWN again. This is a compact teaching contract, **not** the three-field production-style workbench below. In that workbench PAGE becomes `SEV2 / PAGE_ONCALL`, and recovery depends on incident state. The recorded scores belong to those full templates, not this rewrite.
+
+## Context hygiene in Copilot App
+
+For comparison use Interactive → Fusion off → choose the same model and supported effort, tools, agent and project instructions. Start a fresh session per strategy. For ongoing work keep the same session only while the decision, access scope and policy are stable. Put a compact evidence handoff in a new session after a scope change. Summarization or `/compact` where available may replace details and alter the reusable prefix. Reattach the original evidence before approving a decision.
+
+```text
+Policy: OPS-417 v1. Scope: prod/report-api. Confirmed IDs: M04, M06.
+Missing: 08:05 API sample. Worker W05 is out of scope.
+Unresolved: continuity. No page sent. Recheck against the current snapshot.
+```
+
+**Read the counters like an engineer.** If cumulative reads go 12,000 → 19,000 → 27,000, follow-ups read 7,000 and 8,000, not 46,000. This arithmetic is illustrative. Copilot may add stable system context, so even a fresh session can report reads. Missing fields are unknown; a reset invalidates subtraction. A provider's direct API cache keys, breakpoints and retention options are not App controls. Record model, calls, answer validity, cache reads/writes, API time and actual credits separately.
+
+**What to do with the result:** the recorded fresh-session comparison below saw no extra reads from moving the ID alone. The two tailored IT prompts both missed the gap. Preserve the failed case, check time continuity in Python, then ask a model to explain the decision. The model can draft a handoff; it should not be your incident detector.
+
+[Anthropic prompt guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) · [OpenAI reasoning guidance](https://platform.openai.com/docs/guides/reasoning-best-practices) · [Copilot CLI accounting](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference)
+
+## Applied examples · challenge three predictions
+
+Use the App model picker with Fusion off. Start each example in a fresh session, except for follow-ups within it. Send the prompts, then run the references from the clone root. Record `input changed / expected / actual / mismatch`. These are techniques to try, not exclusive model features.
 
 ### 1 · Claude: teach a boundary with a contrasting pair
 
@@ -79,7 +147,7 @@ At 08:20 KUKA’s virtual commissioning team has a reporting incident. Apply the
 
 **Two desks, one report.** R&D checks whether the simulated cycle was classified correctly. IT operations checks whether engineers can retrieve the report reliably. An API outage tells us nothing about the cycle time. Split into pairs by desk; use the same GitHub Copilot model within a pair, one person per prompt style. Compare desks at the end. Use recorded counters during class. Optional CLI measurements are separate from the App and consume Copilot quota; no vendor keys or direct endpoints.
 
-## 1 · Design the control in the App (2 min)
+## Design the control in the App
 
 Start an Interactive session. Switch Fusion **off** so that model changes cannot explain differences. Choose your assigned Copilot model. Ask:
 
@@ -90,7 +158,7 @@ move, which tokens might Copilot add, and which comparison is confounded
 by conversation history? Predict the labels before checking the expected list.
 ```
 
-The shared dossier contains RD-417 and 96 resolved examples. The three independent audit questions reuse the letters as **probe IDs**, not the raw scalar rows from Lab 01. B: 10.000 s at r2 beats 9950 ms at r1 → REVIEW. D: two different r2 values → QUARANTINE. A: a late 10100 ms at r1 cannot displace 9999 ms at r2 → OK.
+The shared dossier contains RD-417 and 96 resolved examples. The three independent audit questions reuse the letters as **probe IDs**, not the raw scalar rows from Topic 01. B: 10.000 s at r2 beats 9950 ms at r1 → REVIEW. D: two different r2 values → QUARANTINE. A: a late 10100 ms at r1 cannot displace 9999 ms at r2 → OK.
 
 | Arm | Session boundary | What changes |
 |---|---|---|
@@ -100,7 +168,7 @@ The shared dossier contains RD-417 and 96 resolved examples. The three independe
 
 The first two arms are interleaved by case. A random batch ID separates runs. The digest covers the local prefix only; for resume it identifies the original dossier, not the growing conversation. A matching digest is **not** a measured hit.
 
-## 2 · Run four turns in Copilot App (5 min)
+## Run four turns in Copilot App
 
 1. **Reset after the warm-up.** New local Interactive session, Fusion off. Select Claude Haiku 5.5 or GPT-5.6 Luna. Use medium reasoning effort for IT if offered, default for code. Record the actual selection. Keep project instructions, agent, tools and MCP unchanged. No attachments, file reads or tool calls in this run.
 2. **Pick a desk below.** Select the same model as in the App. One partner selects Common, the other Model-specific. Copy turn 1 into the App; paste only its synthetic JSON reply back here. Check fields before revealing the answer. The page grades locally; it does not change the App's model or measure tokens.
@@ -127,7 +195,7 @@ The first two arms are interleaved by case. A random batch ID separates runs. Th
 
 **OpenAI / GPT:** start zero-shot. Replace “explain every step” with an ordered decision contract: filter → check continuity → classify → emit only `status`, `action`, `evidence`. In code, INVALID takes priority over CONFLICT. When a check fails, test one change in a fresh arm: “After filtering, require a timestamp difference of exactly 60 seconds; otherwise return UNKNOWN, CHECK_TELEMETRY and [].” Keep all four inputs. Do not assume the rewrite works.
 
-## 3 · Check quality before cache counters (3 min)
+## Check quality before cache counters
 
 ```bash
 python 02-cache/ops_check.py
@@ -144,7 +212,7 @@ python 02-cache/review.py --report 02-cache/ops-2026-12-16.json
 
 Both tailored IT prompts missed all three fields on the gap. Reject those recommendations despite higher reads. Run `ops_check.py` as an independent decision check, not as a live paging tool. One run per style cannot establish causality or a model ranking. The separate B/D/A control below tests session design, not prompt style.
 
-### Optional live replay outside the clock
+### Optional live replay
 
 `python 02-cache/review.py gpt --scenario ops --effort medium --run` sends eight prompts (two sessions). Substitute `claude` for the other model. For R&D use `--scenario code` without `--effort`. The following separate cache control sends nine prompts per model.
 
@@ -181,12 +249,12 @@ The instrument verifies `providerId=copilot`, the pinned model, no requested too
 
 Moving the ID alone delivered **no observed extra reads** in fresh sessions. The first turn already had reads: Copilot adds instructions and tool context. Resuming showed more reads and fewer writes, but also changed history and prompt size. This is not proof of a guaranteed hit, a provider-specific breakpoint, or percentage savings. GPT’s early follow-ups took 4,291 API ms versus 4,427 resumed: extra reads did not beat every latency baseline.
 
-## 4 · Decide how to run the review queue (2 min)
+## Decide how to run the review queue
 
 **Claude lane:** make revision precedence explicit, separate immutable rules from evidence with headings, and ask for a single verdict. Keep the same tool definitions. For **GPT**, name the output enum, put the priority rule before the examples, append only the new trace, and state that a previous answer is not evidence. Keep the measured prompts identical across models for the baseline; test wording changes in a separate run. Neither lane exposes direct control over vendor cache TTL or keys in this exercise.
 
 In the App ask: `Compare D+A reads, writes and API milliseconds within each model. What would invalidate reuse? Recommend a session boundary for the next shift.` Accept only a recommendation that starts a new session on policy, permissions or project changes. For a rollout, alternate arm order over multiple independent shifts, track invalid answers and p95 latency, then compare actual charged credits per accepted verdict. Do not pool raw token counts across tokenizers.
 
-**Abort conditions:** model mismatch, counters reset, multi-call answer or wrong label invalidates the batch. In an exploratory run GPT treated two equivalent r2 representations as a conflict. The measured baseline isolates that edge in the deterministic Lab 03 tests instead of treating a wrong answer as a saving.
+**Abort conditions:** model mismatch, counters reset, multi-call answer or wrong label invalidates the batch. In an exploratory run GPT treated two equivalent r2 representations as a conflict. The measured baseline isolates that edge in the deterministic Topic 03 tests instead of treating a wrong answer as a saving.
 
 [Copilot programmatic reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference) · [Copilot pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) · [Next: release](../03-agent/README.md)

@@ -16,6 +16,9 @@ out = Path("_site")
 out.mkdir(exist_ok=True)
 for directory in ("assets", "slides"):
     shutil.copytree(directory, out / directory, dirs_exist_ok=True)
+(out / "01-fusion").mkdir(exist_ok=True)
+for name in ("mai-capture.json", "cases.json", "score_mai.py"):
+    shutil.copy(Path("01-fusion") / name, out / "01-fusion")
 for file in ("style.css", "cell.svg", "lab.js", "review.js"):
     shutil.copy(Path("site") / file, out)
 
@@ -92,15 +95,15 @@ for zh in (False, True):
 </div><script type="application/json" id="practice-data">{practice_json}</script><script defer src="{base}review.js"></script>"""
             html = html.replace("<!-- workbench -->", panel)
         nav = ""
-        labels = tr(["Live session", "Model choice", "Prompts & cache", "Custom agents"],
-                    ["现场分享", "模型选择", "提示词与缓存", "自定义智能体"])
+        labels = tr(["Field guide", "MAI & Fusion", "Prompts & cache", "Agents & MCP"],
+                    ["专题导览", "MAI 与 Fusion", "提示词与缓存", "智能体与 MCP"])
         for i, path in enumerate(labs):
             url = base + tr("", "zh/") + (path + "/" if path else "")
             active = 'aria-current="page"' if number == i else ""
             nav += f'<a {active} href="{url}">{i:02}　{labels[i]}</a>'
         other = base + tr("zh/", "") + (lab + "/" if lab else "")
-        banner = (tr("3 PYTHON EXERCISES　 /　 HANDS-ON LAB", "三个 Python 练习　 /　 动手实验") if number
-                  else tr("60 MINUTES　 /　 NO SETUP", "60 分钟　 /　 无需安装"))
+        banner = (tr("ADVANCED PRACTICE　 /　 FIELD GUIDE", "进阶实践　 /　 技术专题") if number
+                  else tr("THREE DEEP DIVES　 /　 NO SETUP", "三个进阶专题　 /　 无需安装"))
         chart = ""
         if number == 1:
             chart = f"""<aside><strong>{tr("Model cost · USD per 1,000 attempts or workflows","模型成本 · 每千次尝试或流程（美元）")}</strong>

@@ -1,18 +1,18 @@
-# Nine ways to get more from GitHub Copilot
+# GitHub Copilot: three engineering decisions
 
-[简体中文](README.zh-CN.md) · [Session site](https://kinfey.github.io/hol_ghc_kuka/) · **60 minutes · All experience levels · No setup**
+[简体中文](README.zh-CN.md) · [Field guide](https://kinfey.github.io/hol_ghc_kuka/) · **Three independent deep dives · No setup**
 
-**GitHub Copilot App · Live session** — [29 slides with speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
+**Presenter materials** — [Advanced talk with speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
 
-Start with a familiar task. What should Copilot do when meeting notes omit an owner, a ticket sounds urgent or someone wants to ship without a test? Each topic opens with **three examples**, then applies the same habits to a fictional KUKA simulation report. The presenter operates Copilot. Vote in chat or privately. No installation, sign-in or company data needed.
+**The same model scored 8/8 on the business rule and 4/8 when it also had to predict the old code.** In a separate IT comparison, both tailored prompts read more cached tokens and missed a missing minute. These small Copilot captures illustrate why the acceptance check matters more than a confident answer. They are not general rankings.
 
-| Minutes | Open the examples | Apply them at KUKA |
+| Choose a topic | Decision to take away | KUKA case |
 |---|---|---|
-| 00–05 | Vote: what takes longest to check? | Pick your acceptance check |
-| 05–20 | [Model choice: meeting notes, a zero-count bug, a CI failure](01-fusion/README.md) | Does one comparison fix a whole shift? |
-| 20–35 | [Prompts: duplicate orders, urgent tickets, build approvals](02-cache/README.md) | Page someone or check the missing minute? |
-| 35–50 | [Agents: release notes, test evidence, ticket revisions](03-agent/README.md) | Which tools should a reviewer have? |
-| 50–60 | Q&A and one habit to try tomorrow | Compare time and quality |
+| [01 · MAI Code 2, Flash and Fusion](01-fusion/README.md) | Pin a model or route dynamically? Delegate a test or a multi-file fix? Compare the App and cloud agent. | Separate the 10-second defect from replay drift. |
+| [02 · Prompt engineering and cache](02-cache/README.md) | Compare Claude and GPT on the same evidence. Decide what to reuse, reset and measure. | An unrelated service reports during an API gap. |
+| [03 · Custom agents, Markdown and MCP](03-agent/README.md) | Separate standing instructions, a role, live evidence and human authority. | A passing global metric hides a failing layout. |
+
+Each topic stands alone. The presenters can use the decision tables, prompts and recorded evidence without asking attendees to install anything. The optional code sections use a fictional KUKA reporting workflow, not company data.
 
 <!-- card-start -->
 ## Three prompts to try tomorrow
@@ -54,13 +54,13 @@ Ticket RD-417: “Review starts at 10000 ms.”
 **Try one change on three similar tasks.** Record minutes including review, corrections and whether the result passed. Keep the habit only if quality holds. Use synthetic or approved data.
 <!-- card-end -->
 
-## Optional follow-up · Level 300 Python workshop
+## Optional reference · source, examples and demonstrations
 
-The rest of this page is a **separate hands-on hour**. No attendee setup is needed for the live session. [English lab deck](slides/RD-417-EN.pptx) · [简体中文实验课件](slides/RD-417-ZH.pptx)
+[Technical appendix](slides/RD-417-EN.pptx) · [简体中文技术附录](slides/RD-417-ZH.pptx)
 
-**Start with step 0 in each lab.** All nine examples include a Copilot App task, runnable Python, an expected result and a changed input. On Pages, expand **Show Python and recorded output** for the reference run. The scripts use only the standard library and never call a model. For the 60-minute track, three people run A/B/C in parallel, compare results, then continue to the KUKA case. Solo learners can run all nine at their own pace.
+Each topic includes three App examples with runnable Python, an expected result and a changed input. On Pages expand **Show Python and recorded output**. The nine scripts use the standard library and never call a model.
 
-| Lab | A | B | C |
+| Topic | A | B | C |
 |---|---|---|---|
 | [01 · Models](01-fusion/README.md) | [Extract owners](01-fusion/examples/owners.py) | [Keep zero](01-fusion/examples/count.py) | [Compare CI environments](01-fusion/examples/builds.py) |
 | [02 · Prompts](02-cache/README.md) | [Order revisions](02-cache/examples/orders.py) | [Triage](02-cache/examples/triage.py) | [Build approvals](02-cache/examples/approvals.py) |
@@ -72,17 +72,9 @@ The overnight report marks B as OK. Worse, replaying the same **2,154 events** c
 
 > Independent training exercise inspired by [KUKA](https://www.kuka.com/). RD-417, the threshold and all records are fictional. This is not KUKA policy, a safety assessment or a controller interface. Never connect a robot or paste company data.
 
-## Your shift
+## Optional setup for reproducing the examples
 
-| Clock | Hands-on lab | Evidence to hand over |
-|---|---|---|
-| 00–20 | [01 · Fusion and MAI economics](01-fusion/README.md) | Two replay hashes, a root cause and redo costs |
-| 20–35 | [02 · Prompt caching](02-cache/README.md) | R&D reviews L2 revisions while IT triages report API alerts. Compare Claude/GPT quality and cache counters. |
-| 35–60 | [03 · From ticket to staging](03-agent/README.md) | Build a read-only custom agent first, then use `cycle` with two MCP tools, tests and human approval |
-
-## Hands-on prerequisites only
-
-Use a disposable clone on macOS or Linux with Git, Python 3.11–3.14 (`python3` on PATH) and [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app). Know Python tests and Copilot chat. Enable the App, Fusion, MAI and local MCP. For Lab 02, check availability of Claude Haiku 5.5 and GPT-5.6 Luna. Only optional live counter collection needs a signed-in [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) with `--usage-output-file` (verified on 1.0.127). Copilot usage consumes quota. No vendor key or simulation license. Pair up by desk and compare two prompt styles on the same model.
+Use a disposable clone on macOS or Linux with Git, Python 3.11–3.14 (`python3` on PATH) and [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app). Know Python tests and Copilot chat. Enable the App, Fusion, MAI and local MCP. For Topic 02, check availability of Claude Haiku 5.5 and GPT-5.6 Luna. Only optional live counter collection needs a signed-in [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) with `--usage-output-file` (verified on 1.0.127). Copilot usage consumes quota. No vendor key or simulation license. Pair up by desk and compare two prompt styles on the same model.
 
 ```bash
 git clone https://github.com/kinfey/hol_ghc_kuka.git
@@ -93,7 +85,7 @@ python --version
 python 03-agent/check_mcp.py
 ```
 
-Before Lab 03, create a clean practice copy for the instructions and agent profile. Run this from the clone root. Open the printed folder separately in the App for 3A–3B, then switch back to the original clone for 3C. Keep the original terminal at the clone root.
+Before Topic 03, create a clean practice copy for the instructions and agent profile. Run this from the clone root. Open the printed folder separately in the App for 3A–3B, then switch back to the original clone for 3C. Keep the original terminal at the clone root.
 
 ```bash
 practice=$(mktemp -d) && git clone --local . "$practice" && echo "$practice"

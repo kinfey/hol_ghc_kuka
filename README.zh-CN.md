@@ -1,18 +1,18 @@
-# 用好 GitHub Copilot 的九个实践
+# GitHub Copilot 的三个工程决策
 
-[English](README.md) · [分享会网站](https://kinfey.github.io/hol_ghc_kuka/zh/) · **60 分钟 · 适合不同经验的用户 · 无需安装**
+[English](README.md) · [专题网站](https://kinfey.github.io/hol_ghc_kuka/zh/) · **三个独立进阶专题 · 无需安装**
 
-**GitHub Copilot App 现场分享** · [29 页主讲课件及演讲者备注](slides/Copilot-Live-ZH.pptx) · [一页提示词速查卡](slides/Copilot-Card-ZH.pdf) · [English](slides/Copilot-Live-EN.pptx)
+**主讲资料** · [进阶专题课件及逐页讲者备注](slides/Copilot-Live-ZH.pptx) · [一页提示词速查卡](slides/Copilot-Card-ZH.pdf) · [English](slides/Copilot-Live-EN.pptx)
 
-先从熟悉的工作开始。会议记录没写负责人、工单上写着“紧急”、同事没给测试结果就想发布，Copilot 应该怎么处理？每个主题**先看三个日常例子**，再把方法用到虚构的 KUKA 仿真报表。讲者操作 Copilot，大家在聊天区投票或在心里选。不用安装、登录或提供企业数据。
+**同一次回答，单看业务规则得 8/8，同时要求判对旧代码行为却只得 4/8。** 另一组运维对照中，两种专用提示读取了更多缓存，却都漏掉了监控断档。这些 Copilot 小样本不是模型排行榜，而是提醒我们：先定义什么算对，再选择工具。
 
-| 分钟 | 打开日常例子 | 带回 KUKA 做决定 |
+| 选择专题 | 带走的决策方法 | KUKA 场景 |
 |---|---|---|
-| 00–05 | 投票：哪种工作最费时间核对？ | 选好验收方法 |
-| 05–20 | [模型选择：会议纪要、零值缺陷、CI 失败](01-fusion/README.zh-CN.md) | 改一个比较符能修好整班报表吗？ |
-| 20–35 | [提示技巧：重复订单、紧急工单、构建审批](02-cache/README.zh-CN.md) | 呼叫值班人员，还是先找缺失的一分钟？ |
-| 35–50 | [智能体：发布说明、测试证据、工单版本](03-agent/README.zh-CN.md) | 评审员应该有哪些工具？ |
-| 50–60 | 问答，选一个明天能试的习惯 | 同时比较耗时与质量 |
+| [01 · MAI Code 2、Flash 与 Fusion](01-fusion/README.zh-CN.md) | 何时锁模型，何时用路由？如何分别在 App 和云端委派测试与跨文件修复？ | 分开诊断 10 秒边界与重放漂移 |
+| [02 · 提示工程与缓存](02-cache/README.zh-CN.md) | 同一证据对比 Claude 和 GPT，判断哪些内容该复用、重置或计量 | 另一个服务的记录掩盖了 API 断档 |
+| [03 · Custom Agent、Markdown 和 MCP](03-agent/README.zh-CN.md) | 划分长期约定、智能体角色、实时证据和人工权限 | 全局指标合格，单个布局却失败 |
+
+三个专题可独立阅读。讲者可直接使用决策表、提示词和实测证据，听众无需配置环境。选读代码使用虚构的 KUKA 报表流程，不涉及企业真实数据。
 
 <!-- card-start -->
 ## 明天就能试的三条提示词
@@ -52,13 +52,13 @@ Python 现有逻辑：ms > 10000 返回 REVIEW，否则 OK。只有非负整数�
 **只改一个习惯，试三次相似任务。** 记录包含评审在内的耗时、返工次数和是否通过验收。质量不下降再考虑保留。只使用合成或已获批准的数据。
 <!-- card-end -->
 
-## 会后选修 · Level 300 Python 动手实验
+## 选读资料 · 源码、示例和演示
 
-以下是**独立的另一小时动手实验**，参加分享会不需要准备环境。[简体中文实验课件](slides/RD-417-ZH.pptx) · [English lab deck](slides/RD-417-EN.pptx)
+[简体中文技术附录](slides/RD-417-ZH.pptx) · [English technical appendix](slides/RD-417-EN.pptx)
 
-**每个实验从第 0 步开始。** 九个例子都包含 Copilot App 任务、可执行 Python、预期结果和输入变化。网页版点击“展开 Python 代码与实跑结果”可查看参考运行。脚本只用标准库，不调用模型。限时 60 分钟时，三人并行分做 A/B/C，交换结果再进入 KUKA 案例。个人自学可按自己的节奏完成全部九题。
+每个专题附三个 Copilot App 示例，包含可执行 Python、预期结果和输入变化。网页版点击“展开 Python 代码与实跑结果”可查看参考运行。九个脚本只用标准库，不调用模型。
 
-| 实验 | A | B | C |
+| 专题 | A | B | C |
 |---|---|---|---|
 | [01 · 模型](01-fusion/README.zh-CN.md) | [提取负责人](01-fusion/examples/owners.py) | [保留零值](01-fusion/examples/count.py) | [对比 CI 环境](01-fusion/examples/builds.py) |
 | [02 · 提示词](02-cache/README.zh-CN.md) | [订单版本](02-cache/examples/orders.py) | [工单分级](02-cache/examples/triage.py) | [构建审批](02-cache/examples/approvals.py) |
@@ -70,17 +70,9 @@ Python 现有逻辑：ms > 10000 返回 REVIEW，否则 OK。只有非负整数�
 
 > 这是以 [KUKA](https://www.kuka.com/) 为背景的独立教学案例。RD-417、阈值和数据均为虚构，不代表 KUKA 内部规范，不用于安全评估或设备控制。不要连接机器人，也不要上传企业数据。
 
-## 一小时交付计划
+## 可选环境：复现示例
 
-| 时间 | 动手实验 | 交付证据 |
-|---|---|---|
-| 00–20 | [01 · Fusion 与 MAI 成本决策](01-fusion/README.zh-CN.md) | 两次重放摘要、根因和返工成本 |
-| 20–35 | [02 · 提示词缓存](02-cache/README.zh-CN.md) | 研发复核 L2 版本，IT 运维研判报表 API 告警。对比 Claude/GPT 回答质量与缓存读写。 |
-| 35–60 | [03 · 从需求到部署](03-agent/README.zh-CN.md) | 先搭建只读自定义智能体，再用 `cycle` 串联两个 MCP 工具、回归测试和人工审批 |
-
-## 仅动手实验需要的环境
-
-需熟悉 Python 测试与 Copilot 对话。使用 macOS 或 Linux，准备 Git、Python 3.11–3.14（PATH 中有 `python3`）和 [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app)。启用 App、Fusion、MAI 和本地 MCP。实验 02 请核对 Claude Haiku 5.5 和 GPT-5.6 Luna 权限。仅选做在线计数采集时才需登录支持 `--usage-output-file` 的 [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)（实测 1.0.127）。Copilot 会消耗额度，无需厂商密钥或仿真软件许可证。按岗位两人一组，在同一模型上比较两种提示策略。
+需熟悉 Python 测试与 Copilot 对话。使用 macOS 或 Linux，准备 Git、Python 3.11–3.14（PATH 中有 `python3`）和 [GitHub Copilot App](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app)。启用 App、Fusion、MAI 和本地 MCP。专题 02 请核对 Claude Haiku 5.5 和 GPT-5.6 Luna 权限。仅选做在线计数采集时才需登录支持 `--usage-output-file` 的 [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)（实测 1.0.127）。Copilot 会消耗额度，无需厂商密钥或仿真软件许可证。按岗位两人一组，在同一模型上比较两种提示策略。
 
 ```bash
 git clone https://github.com/kinfey/hol_ghc_kuka.git
@@ -91,7 +83,7 @@ python --version
 python 03-agent/check_mcp.py
 ```
 
-实验三开始前，在仓库根目录执行以下命令，准备指令与角色专用的干净副本。3A–3B 在 App 中单独打开输出的文件夹，3C 再切回原副本。原终端保持在仓库根目录。
+专题三开始前，在仓库根目录执行以下命令，准备指令与角色专用的干净副本。3A–3B 在 App 中单独打开输出的文件夹，3C 再切回原副本。原终端保持在仓库根目录。
 
 ```bash
 practice=$(mktemp -d) && git clone --local . "$practice" && echo "$practice"

@@ -21,6 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Verify recorded Copilot evidence and release gates in a temporary clone
         run: |
+          python 01-fusion/score_mai.py
           python -m unittest discover -s 02-cache
           python 02-cache/compare.py 02-cache/copilot-2026-12-16.json
           python 02-cache/review.py --report 02-cache/code-2026-12-16.json

@@ -1,10 +1,92 @@
-# Choose a model by the work you can verify
+# MAI Code 2, Flash or Copilot Fusion?
 
-[English home](../README.md) · [简体中文](README.zh-CN.md) · **Hands-on · 00–20 min / Level 300**
+[English home](../README.md) · [简体中文](README.zh-CN.md) · **Level 300**
 
-## 0 · Best practices: three model decisions (3 min)
+**A fast answer and a short review are different outcomes.** Ask what is uncertain. When you can cheaply verify each result, start small. When the work spans several dependent changes, budget for implementation. When the investigation itself changes shape, consider routing.
 
-From the clone root, open a fresh Copilot App Interactive session per example. Send the prompt before running the Python reference in a terminal. Record `model / prediction / actual / correction`. For a timed group, split A–C across three people, then share results. The runs below check behavior, not model speed or cost.
+## Three decisions before touching a model picker
+
+| Work arriving today | First choice and advantage | What would change the decision? |
+|---|---|---|
+| Generate tests for an agreed CSV schema | **MAI Code 2 Flash** for short, repeated transformations and rapid feedback. Make the checker reject wrong types. | If the schema itself is disputed, more generated rows amplify the mistake. Get an owner to settle the rule. |
+| Fix a parser, its callers and a report | **MAI Code 2** for longer tool-driven work, multi-file edits, root-cause analysis and refactoring. Give it a reproducible failure and an invariant. | If the fix is obvious and local, a fast targeted edit or ordinary code may be cheaper. |
+| An intermittent CI failure becomes a question about data ordering | **Copilot Fusion** when the useful reasoning depth varies by request. Stay in the same investigation without guessing every underlying model. | Pin a model for a controlled comparison. Use deterministic code for the authoritative calculation. |
+
+These are starting points, not an automatic Flash → Code 2 → Fusion chain. Both MAI models support coding workflows; **Flash** favors inexpensive iteration, **Code 2** favors sustained implementation. A one-line change can be a hard diagnosis. The number of files is not the decision rule.
+
+## Two surfaces, two ways to delegate
+
+**Copilot App, local agent.** Open the project → This computer → Current checkout → Interactive. Below the prompt choose the model. Turn Fusion **off** to select an available MAI model, or **on** for Standard, High or Max. Check the setting again in a new session: the picker can remember your last choice. Review proposed commands and Changes. The response information icon identifies the main agent, not every subagent. A preview can still be revised.
+
+**GitHub.com, Copilot cloud agent (Coding Agent).** Use an approved repository or fork. From an issue, select Copilot as assignee and review the assignment options; alternatively use the Agents panel, choose the working repository and base branch, then select a model before sending. Attaching a repository as context is not selecting it as the working repository. The [cloud model list](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/changing-the-ai-model) includes MAI Code 2 and Flash. Availability depends on policy and entry point. With no picker the documented fallback is **Auto**; do not promise the App's Fusion tiers. Local uncommitted changes and local MCP connections are not part of that checkout.
+
+**Flash assignment · test-only change.** Start from the deliberately broken starter. This is a diagnostic task; a red test is expected. Do not merge it as a completed fix.
+
+```text
+Only edit 03-agent/test_service.py. Add one regression proving that False
+must yield UNKNOWN, not OK. Do not edit the implementation or fixtures.
+Run python -m unittest discover -s 03-agent -p test_service.py -v before
+and after. Separate the new failure from existing failures. Stop there.
+```
+
+**Code 2 assignment · implementation.** On the branch containing that test, give the next agent the specific failure, not the entire chat. If the branch is unavailable, include the regression in scope explicitly.
+
+```text
+Read 03-agent/ticket.json r3. Implement AC1–3 only in 03-agent/service.py.
+Preserve resolve and pipeline.py. Check exact integer type before comparison.
+Run the focused suite, then the full 03-agent suite. Report what remains red
+under AC5–7, with file and test names. Do not change baselines or deploy.
+```
+
+Review the session logs, actual test commands and PR diff if one was created. A focused pass with a red replay suite is **partial progress**, not release approval. If CI cannot reproduce the environment, fix that mismatch before changing the model. If the agent rewrites expected values, reject that diff rather than buying another reasoning pass.
+
+## Fusion: pay for a better question, not a longer answer
+
+**Standard** selects one model per request. **High** is a candidate for a well-scoped investigation across components. **Max** is worth considering when a consequential design choice is unresolved despite a smaller reproduction. It does not recover missing business policy. Neither High nor Max guarantees a particular pattern.
+
+| Runtime pattern | What it can add | What it cannot prove |
+|---|---|---|
+| Single | One response without extra review calls | That the answer was independently checked |
+| Cascade | A judge accepts a draft or escalates it | That every task uses a stronger second model |
+| Critique | Parallel independent critiques, aggregated for revision | That reviewers with the same missing input know the truth |
+
+Fusion considers task complexity, service availability and cache boundaries. It selects patterns per request; you cannot pin Flash as drafter or Code 2 as judge. Extra calls can cost time and credits. Each step has its own model context limit. **High-value follow-up:** ask for a falsifiable alternative, then test it outside the model.
+
+```text
+No edits. r1=9705 ms and r2=10.000 s arrive in both orders. Compare last
+arrival vs maximum revision. Show a two-row witness where they disagree.
+Then give a case where max revision alone is insufficient. State what
+evidence would make you reject your preferred design.
+```
+
+**KUKA decision:** reverse delivery makes last-arrival report 9,705 instead of 10,000. Maximum revision fixes that, not conflicting equal revisions. For a malformed r3, restoring a valid r1 silently changes policy. Ask High for these counterexamples. Reserve Max for a real trade-off, such as replaying late corrections versus publishing immutable snapshots. Require a decision table covering correction latency, audit history and rollback. A product owner must still choose the policy.
+
+## What the two MAI models actually returned
+
+Recorded 17 Dec 2026 (+08:00), **Copilot CLI**, not Fusion, desktop or cloud-agent telemetry. Same eight inputs, default effort, fresh sessions, one verified tool-free Copilot call per cell. The first prompt summarized the comparison; the second supplied executable Python and explicitly separated prediction from policy. Both wording and representation changed.
+
+| Model / input | Required labels | Actual + required pairs | Missed rows | API ms |
+|---|---:|---:|---|---:|
+| Flash / summary | 8/8 | 4/8 | B E F G | 6,786 |
+| Flash / source | 8/8 | 6/8 | B G | 3,882 |
+| Code 2 / summary | 8/8 | 8/8 | — | 6,803 |
+| Code 2 / source | 8/8 | 8/8 | — | 5,632 |
+
+**The trap:** Flash reported REVIEW for the old code at exactly 10,000, the desired result rather than the observed OK. Even the source prompt missed equality. For a migration, generate the actual column by running the old function; have the agent explain differences. One run per cell with different cache reads does not establish a speed or quality ranking. No Fusion result is inferred.
+
+[Captured prompts and pairs](mai-capture.json) · [Eight fixtures](cases.json) · [Offline scorer](score_mai.py). From the repository root:
+
+```bash
+python 01-fusion/score_mai.py
+```
+
+**Rollout rule:** sample similar tickets at the same commit. Alternate which model goes first. Record first-pass acceptance, rejected changes, total credits including failures, reviewer minutes and elapsed time to acceptance. Divide total credits by accepted changes, not attempts. If none pass, report the failure, not a cost of zero. The cost example below isolates model rates, not those end-to-end costs.
+
+[GitHub MAI guidance](https://blog.github.com/changelog/2026-11-17-mai-code-2-and-mai-code-2-flash-in-github-copilot/) · [Microsoft model card](https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf) · [Cloud sessions](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-on-github) · [Fusion execution patterns](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)
+
+## Applied examples · three model decisions
+
+From the clone root, open a fresh Copilot App Interactive session per example. Send the prompt before running the Python reference in a terminal. Record `model / prediction / actual / correction`. The runs below check behavior, not model speed or cost.
 
 ### 1 · MAI Code 2 Flash: extract facts without inventing them
 
@@ -72,9 +154,9 @@ python 01-fusion/examples/builds.py
 
 **Handoff:** keep the missing-field check, the zero regression and the one-variable comparison. Apply them to invalid readings, threshold equality and replay order.
 
-The KUKA spot-welding simulation team receives two inconsistent reports from one shift. Use the extraction habit for A–H, the bounded repair habit for the comparison, and the investigation habit for replay order. Why does L2 lose B in a three-row reproduction? Why does changing delivery order change the full report? Keep this lab read-only: the broken starter is evidence for Lab 03.
+The KUKA spot-welding simulation team receives two inconsistent reports from one shift. Use the extraction habit for A–H, the bounded repair habit for the comparison, and the investigation habit for replay order. Why does L2 lose B in a three-row reproduction? Why does changing delivery order change the full report? Keep this lab read-only: the broken starter is evidence for Topic 03.
 
-## 1 · Establish ground truth (2 min)
+## Establish ground truth
 
 ```bash
 cat 03-agent/ticket.json 01-fusion/cases.json 03-agent/service.py
@@ -87,7 +169,7 @@ Read each case as `[id, input, expected]`. Before asking a model, predict what P
 
 `01-fusion/shift.py` builds 2,000 base cycles, 100 corrections, 50 equivalent deliveries, two conflicts and two malformed corrections. Seeds 417 and 418 change arrival order, not facts. L1 reviews change from 161 to 157. The degraded feed adds ten invalid L2 winners yet the starter says PASS. **Do not ship a threshold-only patch.**
 
-## 2 · Route with Fusion (5 min)
+## Route with Fusion
 
 In a new **Interactive** App session click the current model below the prompt. Switch **Copilot Fusion** on, select **Fusion Standard**, then click outside. Paste this prompt. Allow only reads of the named files. Time until the final answer, not the preview.
 
@@ -115,7 +197,7 @@ Fusion selects the pattern per request: **Single** runs once; **Cascade** has a 
 
 **Score the review separately:** one point each for composite identity `(layout, cycle)`, max revision before validation, normalized tie collapse, conflict/invalid isolation and a per-layout gate. Reject any answer that averages conflicts or silently restores an older valid record. A global gate hides a local outage: 14/2,000 = 0.7% overall, but L2 alone reaches 12/1,000 = 1.2%.
 
-## 3 · Pin MAI for repeatable tasks (5 min)
+## Pin MAI for repeatable tasks
 
 Start a fresh App session for each comparison. Click the model control, switch **Copilot Fusion off**, hover over the current model and select **MAI Code 2 Flash**. Repeat the first prompt verbatim. Repeat with **MAI Code 2**. Check the selection each time: the App can remember your choice for future sessions. Keep files, reasoning effort where available, and output format identical. Fresh sessions avoid carrying over the answer; they do not guarantee a cold provider cache.
 
@@ -125,7 +207,7 @@ Score against `A OK, B OK, C REVIEW, D TypeError, E OK, F OK, G OK, H TypeError`
 
 Use Flash for schema-bound extraction, fixture expansion and summaries **with a deterministic check**. If any row fails, pass only the failing row, AC and signature to Code 2 for repair. Prefer Code 2 directly for nontrivial Python changes with clear scope; return to Fusion High for ambiguous interactions. Stop after one redo, then request human review. For a real decision repeat over multiple tickets and compare total credits including retries per accepted report plus elapsed time.
 
-## 4 · Price a failed first pass (5 min)
+## Price a failed first pass
 
 ```bash
 python 01-fusion/cost.py 12000 8000 2000

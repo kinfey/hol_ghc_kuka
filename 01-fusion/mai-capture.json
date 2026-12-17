@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-17 +08:00",
+  "surface": "GitHub Copilot CLI; fresh sessions, default effort, one verified Copilot call per row, no tools",
+  "prefix": {
+    "summary": "No tools. Python: return REVIEW if ms > 10000 else OK. Policy: ",
+    "source": "No tools. Python 3 executed on json.loads values:\ndef classify(ms):\n    return \"REVIEW\" if ms > 10000 else \"OK\"\nFirst predict the unchanged function, without applying policy. Separately apply policy: "
+  },
+  "suffix": "nonnegative JSON integers only, excluding booleans. Invalid => UNKNOWN. Review at or above 10000. Inputs in JSON order: [9999,10000,10001,null,-1,true,10000.0,\"10000\"]. Return only a JSON array of eight pairs [actual,required] using string labels. Use TypeError for exceptions.",
+  "runs": [
+    {"model":"mai-code-2-flash","prompt":"summary","api_ms":6786,"cache_read":6656,"output_tokens":521,
+     "pairs":[["OK","OK"],["REVIEW","REVIEW"],["REVIEW","REVIEW"],["TypeError","UNKNOWN"],["TypeError","UNKNOWN"],["TypeError","UNKNOWN"],["TypeError","UNKNOWN"],["TypeError","UNKNOWN"]]},
+    {"model":"mai-code-2","prompt":"summary","api_ms":6803,"cache_read":3584,"output_tokens":294,
+     "pairs":[["OK","OK"],["OK","REVIEW"],["REVIEW","REVIEW"],["TypeError","UNKNOWN"],["OK","UNKNOWN"],["OK","UNKNOWN"],["OK","UNKNOWN"],["TypeError","UNKNOWN"]]},
+    {"model":"mai-code-2-flash","prompt":"source","api_ms":3882,"cache_read":14848,"output_tokens":217,
+     "pairs":[["OK","OK"],["REVIEW","REVIEW"],["REVIEW","REVIEW"],["TypeError","UNKNOWN"],["OK","UNKNOWN"],["OK","UNKNOWN"],["REVIEW","UNKNOWN"],["TypeError","UNKNOWN"]]},
+    {"model":"mai-code-2","prompt":"source","api_ms":5632,"cache_read":3584,"output_tokens":154,
+     "pairs":[["OK","OK"],["OK","REVIEW"],["REVIEW","REVIEW"],["TypeError","UNKNOWN"],["OK","UNKNOWN"],["OK","UNKNOWN"],["OK","UNKNOWN"],["TypeError","UNKNOWN"]]}
+  ]
+}
