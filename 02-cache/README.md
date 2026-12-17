@@ -4,6 +4,31 @@
 
 **“Make this more accurate” is not a cache setting.** A prompt defines the decision. Context supplies the available facts, including previous answers, files and tool output. A prompt cache may reuse computation for matching input, not a verified business answer. A long conversation can have excellent reuse and still apply yesterday's approval to today's build.
 
+## Two cost decisions that point in opposite directions
+
+![Estimated USD per thousand follow-up batches and per thousand correct IT decisions](../assets/budget-en.svg)
+
+**Left: reuse a manual.** Each batch is the same two follow-ups D and A after case B, excluding B. In the fresh arm each prompt carries the stable manual; in the resumed arm append only the trace. Both arms scored 2/2 per model. At [GitHub default rates](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) on 17 Dec 2026, estimated cost fell **80.4% for Claude Haiku 5.5 and 81.6% for GPT-5.6 Luna**. This extrapolates one recorded batch, not 1,000 measured runs. History and output also changed.
+
+| Per D+A batch | Ordinary input | Cache read | Cache write | Output | USD / 1,000 batches |
+|---|---:|---:|---:|---:|---:|
+| Claude fresh → resume | 8 → 8 | 36,214 → 61,572 | 24,929 → 607 | 642 → 102 | 3.800 → 0.743 |
+| GPT fresh → resume | 6 → 6 | 21,318 → 38,551 | 17,167 → 145 | 98 → 68 | 4.837 → 0.890 |
+
+**No “cached output” discount.** In these CLI captures ordinary input is total input minus reads and writes. Price the four columns separately per million: Claude `0.10 / 0.01 / 0.125 / 0.50`, GPT `0.20 / 0.02 / 0.25 / 1.20`. Generated output is charged now. If a prior reply later forms part of a matching prefix it may become cached **input**, not free output. Never double-count writes or assume an invoice discount.
+
+**Where did the GPT saving come from?** Per 1,000 D+A batches, 17,022 fewer writes saved $4.2555. The 17,233 extra reads cost $0.34466. Shortening output by 30 tokens saved just $0.036. Ordinary input did not change. Net: **$3.94684**. Here, stop rewriting the manual before optimizing the last sentence.
+
+**Right: compress a decision, not the proof.** All four IT turns count here. Claude's tailored prompt cut output from 1,058 to 832 tokens, GPT's from 331 to 250. Both dropped from 4/4 to 3/4. Divide total estimated cost by **accepted** decisions: Claude rose 29.6%, GPT 30.1%, even before remediation. The missed gap needs a timestamp, not a longer essay.
+
+```text
+Keep OPS-417 v1 fixed. New snapshot only. Return status, action and evidence IDs.
+If API minutes are not adjacent, identify the missing minute in a separate
+diagnostic only on request. Do not repeat the manual or prior verdicts.
+```
+
+Use this as a candidate for a new comparison, not the measured template. Keep identical tests for the gap and recovery. Reject any saving that changes the required action. [Reprice offline](budget.py): `python3 02-cache/budget.py` · [Session data](copilot-2026-12-16.json) · [IT data](ops-2026-12-16.json).
+
 ## Diagnose the failure before changing the prompt
 
 | Symptom | Likely problem to test | Smallest useful intervention |

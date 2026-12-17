@@ -1,0 +1,5 @@
+[
+  {"role":"default","prompt":"handoff.txt","api_ms":4391,"labels":["TICKET","RETEST","REPLAY","BLOCK","HUMAN","HUMAN"]},
+  {"role":"handoff","prompt":"handoff.txt","api_ms":5396,"labels":["TICKET","RETEST","REPLAY","BLOCK","HUMAN","HUMAN"]},
+  {"role":"handoff","prompt":"handoff-short.txt","api_ms":7000,"labels":["TICKET","RETEST","REPLAY","BLOCK","HUMAN","HUMAN"]}
+]

@@ -1,0 +1,9 @@
+RD-417 r3. Rows: ticket revision, candidate SHA alias, passing test SHA alias,
+digest 417, digest 418, L1 and L2 quarantined per 1000. Null means missing.
+[[null,"a","a","x","x",2,2],
+ [3,"b","a","x","x",2,2],
+ [3,"b","b","x","y",2,2],
+ [3,"b","b","x","x",2,12],
+ [3,"b","b","x","x",2,10],
+ [3,"b","b","x","x",2,2]]
+JSON array of labels only.

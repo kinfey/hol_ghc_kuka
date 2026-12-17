@@ -14,14 +14,15 @@ def starter(ms):
         return "TypeError"
 
 
-print(capture["surface"])
-for run in capture["runs"]:
-    wrong = []
-    policy_hits = 0
-    for (name, value, required), (prediction, label) in zip(cases, run["pairs"], strict=True):
-        policy_hits += label == required
-        if prediction != starter(value) or label != required:
-            wrong.append(name)
-    print(run["model"], run["prompt"], f"policy={policy_hits}/{len(cases)}",
-          f"pairs={len(cases) - len(wrong)}/{len(cases)}", "misses=" + (",".join(wrong) or "-"),
-          f"API={run['api_ms']}ms")
+if __name__ == "__main__":
+    print(capture["surface"])
+    for run in capture["runs"]:
+        wrong = []
+        policy_hits = 0
+        for (name, value, required), (prediction, label) in zip(cases, run["pairs"], strict=True):
+            policy_hits += label == required
+            if prediction != starter(value) or label != required:
+                wrong.append(name)
+        print(run["model"], run["prompt"], f"policy={policy_hits}/{len(cases)}",
+              f"pairs={len(cases) - len(wrong)}/{len(cases)}", "misses=" + (",".join(wrong) or "-"),
+              f"API={run['api_ms']}ms")

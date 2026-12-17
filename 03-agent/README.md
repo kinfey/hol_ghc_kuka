@@ -4,6 +4,43 @@
 
 **Start with the decision you want to delegate.** A coding agent can inspect a repository, propose edits and run tools. A **custom agent** is a reusable role that shapes that behavior. A model supplies reasoning; changing the model does not create a new permission. MCP connects named tools to data or actions. A role does not need MCP to be useful.
 
+## Does a custom agent actually save work?
+
+![Repeated user input versus API time on the same six delivery cases](../assets/handoff-en.svg)
+
+**The role saved repetition, not model time.** On 17 Dec 2026, MAI Code 2 Flash in Copilot CLI returned all six labels correctly in all three fresh sessions, no tools. Keeping the full prompt and selecting the role took 5.396 s versus 4.391 s by default. With the role and just the snapshot, user text fell **705 → 342 characters (−51.5%)**, but API time reached 7.000 s. These are single observations. The host still supplies the role instructions; shorter typing does not establish lower token cost, faster reviews or better accuracy.
+
+**Define it once.** Open [handoff.agent.md](handoff.agent.md). YAML names the role and requests `tools: []`. The body orders five stop conditions. It checks supplied data, not live facts. The separate `evidence` role below can fetch them. In a practice checkout:
+
+```bash
+mkdir -p .github/agents
+cp -n 03-agent/handoff.agent.md .github/agents/handoff.agent.md
+copilot --agent handoff --model mai-code-2-flash -p "$(cat 03-agent/handoff-short.txt)"
+```
+
+Compare the [full request](handoff.txt), [short request](handoff-short.txt) and [recorded replies](handoff-results.json). Expect `TICKET, RETEST, REPLAY, BLOCK, HUMAN, HUMAN`. Row 2 has a green test **on the wrong commit**. Row 4 fails at 12/1,000 in L2; row 5 at exactly 10/1,000 may go to a person. Change row 5 from 10 to 11: only its label should change to BLOCK.
+
+### One repository, three surfaces
+
+| Surface | Operation | Artifact for the next person |
+|---|---|---|
+| [VS Code](https://code.visualstudio.com/docs/agent-customization/custom-agents) | Open the repo root → Chat → agent picker → `handoff`. Paste the short snapshot. Change the test SHA alias from `a` to `b` in row 2. | Verify RETEST becomes HUMAN. Review the role diff with QA before merging. |
+| Copilot CLI | Run the command above from the same commit. For a control, omit `--agent handoff` and use `handoff.txt`. | Save labels, profile commit and failed row IDs. Use ordinary tests, not generated text, to gate CI. |
+| Copilot App | Open the same checkout → new Interactive session → select `handoff`. Paste the same snapshot. For live ticket evidence, switch to `evidence` in a fresh session. | Compare Changes and tool calls. Attach the ticket revision and test run to the PR, not a chat transcript. |
+
+The measurement used CLI only. Verify agent availability and tool permissions on each host. The no-tool role needs no server. For `evidence`, VS Code uses `.vscode/mcp.json` with `servers` and a `stdio` command; the App uses the reviewed `.mcp.json` below. CLI can load `--additional-mcp-config @03-agent/backlog.json` from the repository root. Do not copy an enabled connection or consent between hosts.
+
+### What changes at each handoff?
+
+| Owner | Before | With roles and checks |
+|---|---|---|
+| Product | “Use the latest ticket.” | `evidence` compares the requested revision to MCP; a mismatch goes back to the owner. |
+| Developer | A patch fixes `>` but not delivery order. | `cycle` links AC2 and AC5 to boundary and reverse-order tests. Submit the diff and candidate SHA. |
+| QA | “Tests passed” in chat. | `handoff` flags stale tests. QA reruns on the candidate and compares both replay digests. |
+| Release reviewer | Fleet average looks fine. | Inspect per-layout counts and the degraded check. HUMAN is a queue, never approval. A person owns release and rollback. |
+
+**Team pilot:** compare similar changes with and without the profile. Record first-review acceptance, returns for missing evidence per PR, median time to approval and credits per accepted change. Count profile maintenance and escalations. If repeat questions fall but queue time rises, fix the handoff before adding another agent.
+
 ## Four ways to handle the same release question
 
 | Need | Best home | Common failure |

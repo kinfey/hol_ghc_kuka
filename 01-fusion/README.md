@@ -4,6 +4,24 @@
 
 **A fast answer and a short review are different outcomes.** Ask what is uncertain. When you can cheaply verify each result, start small. When the work spans several dependent changes, budget for implementation. When the investigation itself changes shape, consider routing.
 
+## Would you trust the fastest answer with the shift report?
+
+![Median elapsed time and percentage of correct pairs in nine CLI sessions](../assets/speed-en.svg)
+
+**The migration question:** for each input, predict what the unmodified Python function returns **and** what RD-417 requires. The float `10000.0` compares equal to the threshold, so the old `>` returns OK. It is not an integer, so the contract requires UNKNOWN. Flash missed this pair twice. A test of policy knowledge alone hides the mistake.
+
+| Mode | Correct pairs in each run / 8 | Pooled | Median API | Process time range |
+|---|---|---|---|---|
+| MAI Code 2 Flash | 7, 8, 6 | 21/24 | 5.639 s | 10.815–14.854 s |
+| MAI Code 2 | 8, 8, 8 | 24/24 | 5.050 s | 11.452–12.262 s |
+| Fusion | 8, 8, 8 | 24/24 | 4.309 s | 10.715–11.426 s |
+
+**Read the spread before the ranking.** Flash and Code 2 differed by only 15 ms in median elapsed time, yet only one Flash run passed every row. For this migration, run the old function to generate the observed column. Use Flash for candidate tests with a checker; compare Code 2 and Fusion on a new set of tickets before choosing a default.
+
+17 Dec 2026 · Copilot CLI 1.0.128 · same source prompt, three rotated rounds, fresh sessions, no tools. Wall time includes CLI startup through exit; API time is not time to first token. `--model fusion` resolved via Auto to GPT-6.1 Terra for all three runs, one reported call each. No specific App tier or multi-model review is inferred. These are **eight repeated cases**, not 24 independent tasks. The separate four-run comparison below changes the prompt.
+
+[Raw responses](benchmark.jsonl) · [Scorer and collector](benchmark.py). `python3 01-fusion/benchmark.py` scores offline. Adding `--run new.jsonl` sends nine billable requests. In the App use fresh Interactive sessions, alternate order, time to final answer, and record the actual tier separately.
+
 ## Three decisions before touching a model picker
 
 | Work arriving today | First choice and advantage | What would change the decision? |

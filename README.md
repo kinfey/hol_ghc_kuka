@@ -2,9 +2,11 @@
 
 [简体中文](README.zh-CN.md) · [Field guide](https://kinfey.github.io/hol_ghc_kuka/) · **Three independent deep dives · No setup**
 
-**Presenter materials** — [Advanced talk with speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
+**Presenter materials** — [54 slides with 10 charts and speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
 
-**The same model scored 8/8 on the business rule and 4/8 when it also had to predict the old code.** In a separate IT comparison, both tailored prompts read more cached tokens and missed a missing minute. These small Copilot captures illustrate why the acceptance check matters more than a confident answer. They are not general rankings.
+**Would you choose the fastest answer if one wrong row could change the shift report?** In nine Copilot CLI runs, Flash and Code 2 differed by only 15 ms in median elapsed time. In IT, shorter answers increased estimated cost per correct decision. A custom reviewer cut repeated user text by 51.5% but did not respond faster. Each comparison below includes the inputs and the limits of the evidence.
+
+![Median CLI elapsed time and paired accuracy on eight repeated cases](assets/speed-en.svg)
 
 | Choose a topic | Decision to take away | KUKA case |
 |---|---|---|

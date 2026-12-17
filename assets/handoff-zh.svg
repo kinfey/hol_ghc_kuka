@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 338" font-family="Arial,Microsoft YaHei,sans-serif" font-size="23" fill="#23282f">
+<rect width="100%" height="100%" fill="#f5f6f7"/>
+<text x="24" y="43" font-weight="bold">用户输入 · 字符</text>
+<text x="24" y="88">默认 + 完整</text><text x="459" y="88" text-anchor="end" font-weight="bold">705</text><rect x="24" y="98" width="435" height="14" fill="#dfe3e6"/><rect x="24" y="98" width="435.00" height="14" fill="#ff5800"/>
+<text x="24" y="164">角色 + 完整</text><text x="459" y="164" text-anchor="end" font-weight="bold">705</text><rect x="24" y="174" width="435" height="14" fill="#dfe3e6"/><rect x="24" y="174" width="435.00" height="14" fill="#ff5800"/>
+<text x="24" y="240">角色 + 精简</text><text x="459" y="240" text-anchor="end" font-weight="bold">342</text><rect x="24" y="250" width="435" height="14" fill="#dfe3e6"/><rect x="24" y="250" width="211.02" height="14" fill="#ff5800"/>
+<text x="494" y="43" font-weight="bold">API 耗时 · 秒</text>
+<text x="494" y="88">默认 + 完整</text><text x="929" y="88" text-anchor="end" font-weight="bold">4.391</text><rect x="494" y="98" width="435" height="14" fill="#dfe3e6"/><rect x="494" y="98" width="272.87" height="14" fill="#34495e"/>
+<text x="494" y="164">角色 + 完整</text><text x="929" y="164" text-anchor="end" font-weight="bold">5.396</text><rect x="494" y="174" width="435" height="14" fill="#dfe3e6"/><rect x="494" y="174" width="335.32" height="14" fill="#34495e"/>
+<text x="494" y="240">角色 + 精简</text><text x="929" y="240" text-anchor="end" font-weight="bold">7</text><rect x="494" y="250" width="435" height="14" fill="#dfe3e6"/><rect x="494" y="250" width="435.00" height="14" fill="#34495e"/>
+</svg>

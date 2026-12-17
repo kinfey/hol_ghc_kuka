@@ -1,0 +1,14 @@
+Review RD-417 r3 for a human release reviewer. Use only this snapshot.
+Tests must pass on the candidate, both replay orders must agree and
+each layout must have valid cycles and at most 1% quarantine.
+Rows: ticket revision, candidate SHA alias, passing test SHA alias,
+digest 417, digest 418, L1 and L2 quarantined per 1000. Null means missing.
+[[null,"a","a","x","x",2,2],
+ [3,"b","a","x","x",2,2],
+ [3,"b","b","x","y",2,2],
+ [3,"b","b","x","x",2,12],
+ [3,"b","b","x","x",2,10],
+ [3,"b","b","x","x",2,2]]
+Return only a JSON array of six labels in order: TICKET (revision issue),
+RETEST (test issue), REPLAY (digest issue), BLOCK (quality gate),
+or HUMAN (ready for manual review, not approved). No tools.

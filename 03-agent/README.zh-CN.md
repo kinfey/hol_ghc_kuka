@@ -4,6 +4,43 @@
 
 **先想好要委派哪一个决定。** 编码代理可以检查仓库、提出修改、调用工具。**Custom Agent（自定义智能体）** 是可重复选择的工作角色，用来约束这些行为。模型负责推理，换模型不会增加权限。MCP 把具名工具接到数据或操作上。一个角色不接 MCP 也能有价值。
 
+## 加入 Custom Agent，究竟省了什么？
+
+![相同六条交付案例的用户输入量与 API 耗时](../assets/handoff-zh.svg)
+
+**省的是重复说明，不是模型时间。** 2026-12-17 用 Copilot CLI 的 MAI Code 2 Flash，新建三个会话，不调用工具，三组都答对六条。保持完整提示，选角色耗时 5.396 秒，默认模式为 4.391 秒。选角色后只发快照，用户输入从 **705 减到 342 个字符（减少 51.5%）**，API 却用了 7.000 秒。每组只测一次，宿主仍会加载角色指令，不能据此声称 token 更少、评审更快或准确率更高。
+
+**一次定义，多处复用。** 打开 [handoff.agent.md](handoff.agent.md)。YAML 定义名称并声明 `tools: []`，正文按顺序列出五个停止条件。它只检查给定快照，不核实实时数据。下方另一个 `evidence` 角色负责查询。练习副本中执行：
+
+```bash
+mkdir -p .github/agents
+cp -n 03-agent/handoff.agent.md .github/agents/handoff.agent.md
+copilot --agent handoff --model mai-code-2-flash -p "$(cat 03-agent/handoff-short.txt)"
+```
+
+对比[完整提示](handoff.txt)、[精简提示](handoff-short.txt)和[实测回答](handoff-results.json)。预期 `TICKET, RETEST, REPLAY, BLOCK, HUMAN, HUMAN`。第 2 行的绿色测试**跑在另一个提交上**。第 4 行 L2 为 12/1000，必须阻断；第 5 行刚好 10/1000，可交人工。把第 5 行的 10 改成 11，应该只有这一行变成 BLOCK。
+
+### 同一仓库，三个入口
+
+| 工具 | 操作 | 交给下一位同事的内容 |
+|---|---|---|
+| [VS Code](https://code.visualstudio.com/docs/agent-customization/custom-agents) | 打开仓库根目录 → Chat → 智能体菜单 → `handoff`。粘贴精简快照。把第 2 行测试提交代号从 `a` 改为 `b`。 | 核对 RETEST 变成 HUMAN。合并前与 QA 一起评审角色文件差异。 |
+| Copilot CLI | 在同一提交运行上方命令。对照组去掉 `--agent handoff` 并改用 `handoff.txt`。 | 留下标签、角色版本和失败行号。CI 以程序测试为准，不用生成文本决定放行。 |
+| Copilot App | 打开同一副本 → 新建 Interactive 会话 → 选 `handoff`。粘贴同一快照。要查实时工单时，另开会话选 `evidence`。 | 对照 Changes 和工具调用。PR 附工单版本和测试记录，不转发整段聊天。 |
+
+本次只在 CLI 计量。在各宿主分别确认角色可见性和工具权限。无工具角色不需要服务器。使用 `evidence` 时，VS Code 在 `.vscode/mcp.json` 的 `servers` 下配置 `stdio` 命令；App 用下方经审查的 `.mcp.json`；CLI 可在仓库根目录加 `--additional-mcp-config @03-agent/backlog.json`。连接和授权不会跨宿主继承。
+
+### 研发各环节具体改变了什么？
+
+| 负责人 | 以前 | 加入角色与检查后 |
+|---|---|---|
+| 需求负责人 | “用最新版工单。” | `evidence` 比较预期版本与 MCP 返回值，不一致退回确认。 |
+| 开发 | 补丁修了 `>`，却没修到达顺序。 | `cycle` 把 AC2、AC5 对应到边界和逆序测试，提交差异和候选 SHA。 |
+| QA | 聊天里说“测试通过”。 | `handoff` 标出旧提交测试。QA 在候选提交重跑，核对两种重放摘要。 |
+| 发布评审 | 全局平均值看起来正常。 | 查逐布局计数和故障检查。HUMAN 只代表进入人工队列，发布和回滚由人负责。 |
+
+**团队试点：** 选难度相近的变更，有无角色分别记录首次评审通过率、每个 PR 因缺证据被退回的次数、批准耗时中位数和每次合格变更的额度。计入角色维护和升级处理。如果追问少了但排队变长，先修交接流程，不要急着再加一个智能体。
+
 ## 同一个发布问题，四种不同的处理方式
 
 | 需求 | 适合放在哪里 | 常见失误 |

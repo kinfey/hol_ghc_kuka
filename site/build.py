@@ -16,9 +16,14 @@ out = Path("_site")
 out.mkdir(exist_ok=True)
 for directory in ("assets", "slides"):
     shutil.copytree(directory, out / directory, dirs_exist_ok=True)
-(out / "01-fusion").mkdir(exist_ok=True)
-for name in ("mai-capture.json", "cases.json", "score_mai.py"):
-    shutil.copy(Path("01-fusion") / name, out / "01-fusion")
+for folder, files in {
+    "01-fusion": ["mai-capture.json", "cases.json", "score_mai.py", "benchmark.py", "benchmark.jsonl"],
+    "02-cache": ["budget.py", "copilot-2026-12-16.json", "ops-2026-12-16.json"],
+    "03-agent": ["handoff.agent.md", "handoff.txt", "handoff-short.txt", "handoff-results.json"],
+}.items():
+    (out / folder).mkdir(exist_ok=True)
+    for name in files:
+        shutil.copy(Path(folder) / name, out / folder)
 for file in ("style.css", "cell.svg", "lab.js", "review.js"):
     shutil.copy(Path("site") / file, out)
 

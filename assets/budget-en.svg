@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 414" font-family="Arial,Microsoft YaHei,sans-serif" font-size="23" fill="#23282f">
+<rect width="100%" height="100%" fill="#f5f6f7"/>
+<text x="24" y="43" font-weight="bold">USD / 1k D+A batches</text>
+<text x="24" y="88">Claude · fresh</text><text x="459" y="88" text-anchor="end" font-weight="bold">3.8</text><rect x="24" y="98" width="435" height="14" fill="#dfe3e6"/><rect x="24" y="98" width="341.74" height="14" fill="#ff5800"/>
+<text x="24" y="164">Claude · resume</text><text x="459" y="164" text-anchor="end" font-weight="bold">0.743</text><rect x="24" y="174" width="435" height="14" fill="#dfe3e6"/><rect x="24" y="174" width="66.82" height="14" fill="#ff5800"/>
+<text x="24" y="240">GPT · fresh</text><text x="459" y="240" text-anchor="end" font-weight="bold">4.837</text><rect x="24" y="250" width="435" height="14" fill="#dfe3e6"/><rect x="24" y="250" width="435.00" height="14" fill="#ff5800"/>
+<text x="24" y="316">GPT · resume</text><text x="459" y="316" text-anchor="end" font-weight="bold">0.89</text><rect x="24" y="326" width="435" height="14" fill="#dfe3e6"/><rect x="24" y="326" width="80.04" height="14" fill="#ff5800"/>
+<text x="494" y="43" font-weight="bold">USD / 1k correct IT decisions</text>
+<text x="494" y="88">Claude · common</text><text x="929" y="88" text-anchor="end" font-weight="bold">0.701</text><rect x="494" y="98" width="435" height="14" fill="#dfe3e6"/><rect x="494" y="98" width="294.05" height="14" fill="#34495e"/>
+<text x="494" y="164">Claude · tailored</text><text x="929" y="164" text-anchor="end" font-weight="bold">0.908</text><rect x="494" y="174" width="435" height="14" fill="#dfe3e6"/><rect x="494" y="174" width="380.89" height="14" fill="#34495e"/>
+<text x="494" y="240">GPT · common</text><text x="929" y="240" text-anchor="end" font-weight="bold">0.797</text><rect x="494" y="250" width="435" height="14" fill="#dfe3e6"/><rect x="494" y="250" width="334.32" height="14" fill="#34495e"/>
+<text x="494" y="316">GPT · tailored</text><text x="929" y="316" text-anchor="end" font-weight="bold">1.037</text><rect x="494" y="326" width="435" height="14" fill="#dfe3e6"/><rect x="494" y="326" width="435.00" height="14" fill="#34495e"/>
+</svg>

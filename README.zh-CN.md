@@ -2,9 +2,11 @@
 
 [English](README.md) · [专题网站](https://kinfey.github.io/hol_ghc_kuka/zh/) · **三个独立进阶专题 · 无需安装**
 
-**主讲资料** · [进阶专题课件及逐页讲者备注](slides/Copilot-Live-ZH.pptx) · [一页提示词速查卡](slides/Copilot-Card-ZH.pdf) · [English](slides/Copilot-Live-EN.pptx)
+**主讲资料** · [54 页课件、10 张图表及逐页讲者备注](slides/Copilot-Live-ZH.pptx) · [一页提示词速查卡](slides/Copilot-Card-ZH.pdf) · [English](slides/Copilot-Live-EN.pptx)
 
-**同一次回答，单看业务规则得 8/8，同时要求判对旧代码行为却只得 4/8。** 另一组运维对照中，两种专用提示读取了更多缓存，却都漏掉了监控断档。这些 Copilot 小样本不是模型排行榜，而是提醒我们：先定义什么算对，再选择工具。
+**如果错一行就会改变夜班报表，你会选最快的回答吗？** 九次 Copilot CLI 实测中，Flash 与 Code 2 的耗时中位数仅差 15 毫秒。运维提示让答案变短，每次正确判断的估算成本却更高。自定义评审员让用户少输入 51.5%，但没有更快返回。三个专题分别提供原始输入、对照图和结论适用范围。
+
+![重复八道题的 CLI 耗时中位数与双列正确率](assets/speed-zh.svg)
 
 | 选择专题 | 带走的决策方法 | KUKA 场景 |
 |---|---|---|
