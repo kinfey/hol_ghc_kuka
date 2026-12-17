@@ -4,6 +4,27 @@
 
 **“Make this more accurate” is not a cache setting.** A prompt defines the decision. Context supplies the available facts, including previous answers, files and tool output. A prompt cache may reuse computation for matching input, not a verified business answer. A long conversation can have excellent reuse and still apply yesterday's approval to today's build.
 
+## At what point does caching lose money?
+
+**Start with a counterexample.** A shift uses a 10,000-token runbook ten times. At the default rates below, writing the prefix costs 1.25 times ordinary input; reading costs 0.1 times. With only **two** full reads and eight writes, the prefix costs 10.2 ordinary passes. With **three** reads and seven writes, it costs 9.05. For these two models the break-even read share is just over 21.7% of all requests, assuming the same prefix length. This is not a universal hit-rate target.
+
+**[Live cost calculator](https://kinfey.github.io/hol_ghc_kuka/02-cache/#prefix-cost)** · USD per 1,000 identical batches, ordinary processing → cache scenario. Count the first write; every miss rewrites the whole prefix. Only the prefix is cached. The changing suffix and output are charged every time. No partial hits, long context or plan discounts. This models prices, not App settings.
+
+<div id="prefix-cost"></div>
+
+<!-- calculator -->
+
+**Try 9 → 2 reads**, holding 300 output tokens fixed. GPT goes from $24.00 without caching to $8.30 at nine reads, but $24.40 at two. Then change output to 100: both totals fall by $2.40. Cutting output and preserving a prefix are independent levers. Do not shorten the response by deleting evidence.
+
+### Debug a cost regression without changing five things
+
+1. **Isolate the changed prefix.** Fix model, effort, tool list, schema order and policy version before the batch. For Claude, keep the manual and contrasting examples stable. For GPT, freeze the ordered exceptions and JSON field order. Move request IDs and timestamps to the case. Compare call-level reads **and writes** before and after one change. Never reuse stale policy to keep a hit.
+2. **Reduce before attaching.** Instead of 2,154 events, give the reviewer L2/20 and both revision IDs, the normalized values, and a pointer to the full report. For a disagreement, retrieve the raw rows. A local calculation should produce p95; ask the model to explain a discrepancy, not recompute it.
+3. **Separate output from investigation.** First request `status, action, evidence` only. Run the schema and action checks. On failure, send one corrective request: `For the gap case only, list report-api timestamps, their interval, and which rule rejects the worker. Do not reclassify other cases.` Count that retry. Stop if evidence is still missing.
+4. **Retire the thread deliberately.** CLI `/context` before a large tool result; `/compact focus on RD-417 r3, failing IDs and unresolved decisions` for related work. Reattach source evidence and start a new measurement series. Use `/new` when the policy or access boundary changes. In the App start a fresh Interactive session with just the approved handoff.
+
+[GitHub context and cache guidance](https://docs.github.com/en/copilot/tutorials/optimize-ai-usage) · [Anthropic cache invalidation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [OpenAI prefix matching](https://developers.openai.com/api/docs/guides/prompt-caching). Vendor API breakpoints, retention and routing keys are not controls in a Copilot chat prompt.
+
 ## Two cost decisions that point in opposite directions
 
 ![Estimated USD per thousand follow-up batches and per thousand correct IT decisions](../assets/budget-en.svg)

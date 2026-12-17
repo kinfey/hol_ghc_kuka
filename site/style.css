@@ -25,4 +25,8 @@ footer{padding-block:32px;font-size:15px}footer a:hover{color:#ffa473}
 .demo{border-left:4px solid #ff5800;background:#f7f7f8;padding:12px 18px;margin:16px 0}
 .demo summary{cursor:pointer;font-weight:bold}
 .demo pre:last-child{background:#fff;color:#23282f;margin-bottom:0}
+.calculator{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px;background:#f5f6f7;border-top:5px solid #ff5800;padding:20px}
+.calculator label{font-size:16px;font-weight:bold}
+.calculator input{display:block;width:100%;font:inherit;padding:8px;border:1px solid #878d91;margin-top:6px}
+.calculator output{grid-column:1/-1;background:#23282f;color:white;padding:16px;white-space:pre-line;font-variant-numeric:tabular-nums}
 @media(max-width:740px){section{display:block}section img{width:100%;max-height:205px;margin-top:20px}nav{gap:0}nav a{width:50%;padding:8px 0;font-size:14px}body{font-size:17px}aside{padding:10px}aside div{font-size:13px}footer{display:block}}

@@ -1,12 +1,12 @@
-# GitHub Copilot 的三个工程决策
+# GitHub Copilot：一次验收通过要花多少钱？
 
 [English](README.md) · [专题网站](https://kinfey.github.io/hol_ghc_kuka/zh/) · **三个独立进阶专题 · 无需安装**
 
-**主讲资料** · [54 页课件、10 张图表及逐页讲者备注](slides/Copilot-Live-ZH.pptx) · [一页提示词速查卡](slides/Copilot-Card-ZH.pdf) · [English](slides/Copilot-Live-EN.pptx)
+**主讲资料** · [66 页课件、14 张图表及逐页讲者备注](slides/Copilot-Live-ZH.pptx) · [一页提示词速查卡](slides/Copilot-Card-ZH.pdf) · [English](slides/Copilot-Live-EN.pptx)
 
-**如果错一行就会改变夜班报表，你会选最快的回答吗？** 九次 Copilot CLI 实测中，Flash 与 Code 2 的耗时中位数仅差 15 毫秒。运维提示让答案变短，每次正确判断的估算成本却更高。自定义评审员让用户少输入 51.5%，但没有更快返回。三个专题分别提供原始输入、对照图和结论适用范围。
+**最便宜的模型还欠一份交付物。** 从源码分析、重放和发布交接的九次 CLI 实测额度开始，现场改两个假设：[缓存何时比普通输入更贵？](https://kinfey.github.io/hol_ghc_kuka/zh/02-cache/#prefix-cost) · [每月少退回几个 PR 才值得维护一个角色？](https://kinfey.github.io/hol_ghc_kuka/zh/03-agent/#team-cost)
 
-![重复八道题的 CLI 耗时中位数与双列正确率](assets/speed-zh.svg)
+![整批与每份合格结果实际消耗的 AI credits](assets/credits-zh.svg)
 
 | 选择专题 | 带走的决策方法 | KUKA 场景 |
 |---|---|---|
@@ -14,7 +14,7 @@
 | [02 · 提示工程与缓存](02-cache/README.zh-CN.md) | 同一证据对比 Claude 和 GPT，判断哪些内容该复用、重置或计量 | 另一个服务的记录掩盖了 API 断档 |
 | [03 · Custom Agent、Markdown 和 MCP](03-agent/README.zh-CN.md) | 划分长期约定、智能体角色、实时证据和人工权限 | 全局指标合格，单个布局却失败 |
 
-三个专题可独立阅读。讲者可直接使用决策表、提示词和实测证据，听众无需配置环境。选读代码使用虚构的 KUKA 报表流程，不涉及企业真实数据。
+从工程决策开始，不从产品功能介绍开始。前 57 页讨论进阶取舍，最后九页是选读示例。实测额度、按费率折算的费用和团队收益假设分开呈现。KUKA 报表场景为虚构案例。
 
 <!-- card-start -->
 ## 明天就能试的三条提示词

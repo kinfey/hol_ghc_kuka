@@ -1,8 +1,48 @@
-# Coding agents, Markdown and MCP: who can do what?
+# When does a custom agent pay for itself?
 
 [Home](../README.md) · [简体中文](README.zh-CN.md) · **Level 300**
 
-**Start with the decision you want to delegate.** A coding agent can inspect a repository, propose edits and run tools. A **custom agent** is a reusable role that shapes that behavior. A model supplies reasoning; changing the model does not create a new permission. MCP connects named tools to data or actions. A role does not need MCP to be useful.
+**A green test for the previous commit sends the PR back to QA.** A reviewer that catches this before handoff might save five minutes. But who maintains the profile, what do extra calls cost, and how often must it work?
+
+## The monthly break-even point
+
+**[Try the team calculator](https://kinfey.github.io/hol_ghc_kuka/03-agent/#team-cost)**. These are planning assumptions, **not KUKA measurements**. Count at most one missing-evidence return per PR. Compare comparable changes and include the first month’s setup in maintenance. Net value is labor saved minus maintenance labor and the additional credit equivalent. It excludes platform fees, runner costs and any unmeasured improvements in quality.
+
+<div id="team-cost"></div>
+
+<!-- calculator -->
+
+**100 PRs, 20% → 8% returned:** twelve returns avoided at five minutes each save one hour. Deduct 45 minutes of maintenance and $0.60 of AI usage at $60/hour: **$14.40 net**. Ten avoided returns are needed to break even. Change the new return rate to 12%: the same role now loses $5.60. Do not count time waiting in a queue as engineering labor.
+
+### Design the handoff so the second agent can be removed
+
+| Decision | Advanced pattern | Proof that it helps |
+|---|---|---|
+| Does every edit need the simulation policy? | Keep a repository map in global instructions. Scope the replay rule to matching files using the fragment below. | Compare a documentation-only change and a reducer change. The documentation PR should not trigger a replay investigation. |
+| Should a second model review every PR? | Validate SHA, revision and digest mechanically. Only delegate disputed normalization or missing policy. Give a separate reviewer the raw records before showing the proposed patch. | Count useful findings not caught by CI, and extra credits for **all** reviews. Remove the role if it just repeats CI. |
+| How much MCP is necessary? | With a supplied snapshot use no tools. For a freshness check request only `get_ticket`, then `inspect_cycle` if the revision matches. Never load the entire backlog. | A stale revision needs one lookup, a valid one two. A third call needs a new question. |
+
+In a practice repository use `.github/instructions/replay.instructions.md` on [supported hosts](https://docs.github.com/en/copilot/reference/custom-instructions-support):
+
+```markdown
+---
+applyTo: "03-agent/service.py,03-agent/pipeline.py"
+---
+For a change to revision handling, show the smallest reversed-order witness.
+Report both digests and the candidate SHA. Never regenerate expected.json.
+```
+
+**Manage the budget outside the prompt.** For a real CLI session after installing the role below:
+
+```bash
+mkdir -p .measurements
+copilot --agent handoff --model mai-code-2-flash --max-ai-credits 30 \
+  --usage-output-file .measurements/handoff-usage.json -p "$(cat 03-agent/handoff-short.txt)"
+```
+
+The [CLI session limit](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/set-session-limit) is a **soft** stop, minimum 30 credits, not a charge of 30 per call. In-flight work may exceed it. Keep usage files private. In VS Code use Plan to settle scope before edits; on supported hosts use [hooks](https://code.visualstudio.com/docs/agent-customization/hooks) for deterministic checks, not subjective judgments. In the App review Changes against the tested SHA. Enforce release policy in CI and protected environments, not the role description.
+
+**Rollout:** first run in shadow mode without changing decisions. Compare similar PRs by risk and size, rotate reviewers and log `candidate SHA | profile revision | returns | hands-on minutes | credits | escaped defects`. Stop if the role recommends proceeding with a stale SHA, or if defects increase. Scale only if the quality floor holds and maintenance is covered.
 
 ## Does a custom agent actually save work?
 

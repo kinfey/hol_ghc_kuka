@@ -4,6 +4,38 @@
 
 **A fast answer and a short review are different outcomes.** Ask what is uncertain. When you can cheaply verify each result, start small. When the work spans several dependent changes, budget for implementation. When the investigation itself changes shape, consider routing.
 
+## Price a complete delivery, not a token
+
+The shift owner needs **three artifacts**: eight old/new behavior pairs, eight replay decisions and six release handoffs. One wrong label rejects the entire artifact. We ran the same three requests through each mode on 17 Dec 2026. Each cell below is **metered AI credits**, not a list-price estimate.
+
+![AI credits consumed and cost per fully accepted artifact](../assets/credits-en.svg)
+
+| CLI mode | Source | Replay | Handoff | Accepted | Credits / accepted |
+|---|---:|---:|---:|---:|---:|
+| Flash | 0.04768 ✗ | 0.05067 | 0.08981 | 2/3 | 0.09408 |
+| Code 2 | 0.58379 | 0.58679 | 0.57549 | 3/3 | 0.58202 |
+| Fusion | 0.56890 | 0.55674 | 0.15231 | 3/3 | 0.42599 |
+
+**The cheap path is incomplete.** Flash mispredicted the float. Counting all its calls and dividing by two does not deliver the third artifact. A **what-if** combining Flash's three calls with the separately observed Code 2 source call costs 0.771951 credits for the set. Routing source directly to Code 2 and the other two to Flash would cost 0.724272. These are retrospective combinations, not measured retries. At $60/hour, a single extra second of review costs $0.0167, more than the entire Fusion batch's $0.0128 credit equivalent. Automate the checker before optimizing routing.
+
+**Why Fusion varied:** the first two requests routed to GPT-6.1 Terra, the last to GPT-6 Luna. One reported call per session, different cache states, no tools. This is a separate run from the latency chart. No evidence here prices a multi-call critique or proves a route will recur. Use the session total, never add model and agent subtotals to it. The [Fusion promotion](https://docs.github.com/en/copilot/tutorials/optimize-ai-usage) for paid plans runs through 31 Dec 2026; do not deduct another 30% from the meter.
+
+```bash
+python3 01-fusion/delivery_cost.py
+# Optional: nine new paid sessions, not required to read the results
+python3 01-fusion/delivery_cost.py --run my-delivery.jsonl
+```
+
+[Recorded replies and meters](delivery.jsonl) · [Prompts and acceptance tests](delivery_cost.py) · [Usage fields](https://docs.github.com/en/copilot/how-tos/copilot-sdk/features/usage-and-billing) · [Pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing). The collector requires complete metering and divides `totalNanoAiu` by one billion. One credit represents USD 0.01, not necessarily incremental spend under a pooled allowance. Use the billing dashboard to reconcile charges.
+
+### Escalate on evidence, not frustration
+
+| Signal | Next move | Stop condition |
+|---|---|---|
+| A deterministic test rejects one row | Give Code 2 the failing input, current function and criterion, not the whole thread. | One repair; if it changes a fixture, reject it. |
+| All rows pass but the digest changes | In App, open a separate Fusion High investigation. Ask for the smallest event permutation that breaks the reducer. | A reproducible witness; no patch yet. |
+| Two defensible policies disagree | Use Max only to compare correction latency, auditability and rollback. | No decision from the owner? Stop. Another model cannot authorize policy. |
+
 ## Would you trust the fastest answer with the shift report?
 
 ![Median elapsed time and percentage of correct pairs in nine CLI sessions](../assets/speed-en.svg)

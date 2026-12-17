@@ -1,12 +1,12 @@
-# GitHub Copilot: three engineering decisions
+# GitHub Copilot: the cost of an accepted change
 
 [简体中文](README.zh-CN.md) · [Field guide](https://kinfey.github.io/hol_ghc_kuka/) · **Three independent deep dives · No setup**
 
-**Presenter materials** — [54 slides with 10 charts and speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
+**Presenter materials** — [66 slides with 14 charts and speaker notes](slides/Copilot-Live-EN.pptx) · [One-page prompt card](slides/Copilot-Card-EN.pdf) · [简体中文](slides/Copilot-Live-ZH.pptx)
 
-**Would you choose the fastest answer if one wrong row could change the shift report?** In nine Copilot CLI runs, Flash and Code 2 differed by only 15 ms in median elapsed time. In IT, shorter answers increased estimated cost per correct decision. A custom reviewer cut repeated user text by 51.5% but did not respond faster. Each comparison below includes the inputs and the limits of the evidence.
+**The cheapest model left one deliverable unfinished.** Compare nine metered CLI calls across source analysis, replay and release handoff. Then change the assumptions live: [when does cache reuse cost more?](https://kinfey.github.io/hol_ghc_kuka/02-cache/#prefix-cost) · [how many returned PRs pay for a custom agent?](https://kinfey.github.io/hol_ghc_kuka/03-agent/#team-cost)
 
-![Median CLI elapsed time and paired accuracy on eight repeated cases](assets/speed-en.svg)
+![Actual AI credits per batch and accepted artifact](assets/credits-en.svg)
 
 | Choose a topic | Decision to take away | KUKA case |
 |---|---|---|
@@ -14,7 +14,7 @@
 | [02 · Prompt engineering and cache](02-cache/README.md) | Compare Claude and GPT on the same evidence. Decide what to reuse, reset and measure. | An unrelated service reports during an API gap. |
 | [03 · Custom agents, Markdown and MCP](03-agent/README.md) | Separate standing instructions, a role, live evidence and human authority. | A passing global metric hides a failing layout. |
 
-Each topic stands alone. The presenters can use the decision tables, prompts and recorded evidence without asking attendees to install anything. The optional code sections use a fictional KUKA reporting workflow, not company data.
+Start with an engineering decision, not a product tour. The first 57 slides cover advanced trade-offs; the final nine are optional examples. Metered credits, rate-based estimates and hypothetical team savings are deliberately separate. The KUKA reporting scenario is fictional.
 
 <!-- card-start -->
 ## Three prompts to try tomorrow

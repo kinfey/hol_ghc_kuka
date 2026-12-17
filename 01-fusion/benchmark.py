@@ -13,14 +13,14 @@ PROMPT = capture["prefix"]["source"] + capture["suffix"]
 MODES = ("mai-code-2-flash", "mai-code-2", "fusion")
 
 
-def collect(mode):
+def collect(mode, prompt=PROMPT):
     with tempfile.TemporaryDirectory() as directory:
         stats = Path(directory) / "usage.json"
         start = time.monotonic()
         result = subprocess.run([
             "copilot", "--model", mode, "--usage-output-file", str(stats),
             "--output-format", "json", "--no-custom-instructions", "--disable-builtin-mcps",
-            "--available-tools", "--no-ask-user", "--sync-session=off", "-p", PROMPT,
+            "--available-tools", "--no-ask-user", "--sync-session=off", "-p", prompt,
         ], cwd=directory, capture_output=True, text=True, check=True, timeout=120)
         elapsed = round((time.monotonic() - start) * 1000)
         usage = json.loads(stats.read_text())
@@ -34,7 +34,10 @@ def collect(mode):
                 e["type"] == "session.auto_mode_resolved" for e in events)))
             or (mode != "fusion" and (selected != mode or set(models) != {mode}))):
         raise ValueError(f"Unexpected route, tool use or incomplete session: {mode}")
+    if usage.get("aiCreditsStatus") != "complete" or usage.get("totalNanoAiu") is None:
+        raise ValueError("Incomplete AI credit meter; do not treat missing costs as zero")
     return dict(mode=mode, models=list(models), calls=sum(m["requests"]["count"] for m in models.values()),
+                nano_aiu=usage["totalNanoAiu"], tokens={k: v["tokenCount"] for k, v in usage["tokenDetails"].items()},
                 api_ms=usage["totalApiDurationMs"], wall_ms=elapsed,
                 answer=messages[-1]["content"].strip())
 

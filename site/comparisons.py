@@ -7,6 +7,7 @@ import sys
 sys.path[:0] = ["01-fusion", "02-cache"]
 from benchmark import summary
 from budget import batches
+from delivery_cost import ledger
 
 
 def render(name, headings, rows):
@@ -31,10 +32,15 @@ def render(name, headings, rows):
 
 
 results = list(summary([json.loads(line) for line in Path("01-fusion/benchmark.jsonl").read_text().splitlines()]))
+delivery = list(ledger([json.loads(line) for line in Path("01-fusion/delivery.jsonl").read_text().splitlines()]))
 costs = list(batches())
 roles = json.loads(Path("03-agent/handoff-results.json").read_text())
 for lang in ("en", "zh"):
     zh = lang == "zh"
+    render("credits", ("三项任务 · AI credits", "每份合格结果 · AI credits") if zh else
+           ("Three tasks · AI credits", "Per accepted result · credits"),
+           [(f"{label} · {len(passed)}/3", round(total, 4), round(unit, 4))
+            for label, (_, passed, total, unit) in zip(["Flash", "Code 2", "Fusion"], delivery)])
     render("speed", ("耗时中位数 · 秒", "双列正确率 · %") if zh else
            ("Median elapsed · seconds", "Correct pairs · %"),
            [(label, wall / 1000, round(sum(scores) / 24 * 100, 1))

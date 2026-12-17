@@ -17,7 +17,8 @@ out.mkdir(exist_ok=True)
 for directory in ("assets", "slides"):
     shutil.copytree(directory, out / directory, dirs_exist_ok=True)
 for folder, files in {
-    "01-fusion": ["mai-capture.json", "cases.json", "score_mai.py", "benchmark.py", "benchmark.jsonl"],
+    "01-fusion": ["mai-capture.json", "cases.json", "score_mai.py", "benchmark.py", "benchmark.jsonl",
+                  "delivery_cost.py", "delivery.jsonl"],
     "02-cache": ["budget.py", "copilot-2026-12-16.json", "ops-2026-12-16.json"],
     "03-agent": ["handoff.agent.md", "handoff.txt", "handoff-short.txt", "handoff-results.json"],
 }.items():
@@ -64,6 +65,29 @@ for zh in (False, True):
         title, body = src.read_text().split("\n", 1)
         title = title[2:]
         html = markdown.markdown(body, extensions=["tables", "fenced_code"])
+        if "<!-- calculator -->" in html:
+            team = number == 3
+            fields = ([
+                ("volume", "PRs / month", "每月 PR 数", 100),
+                ("before", "Returns before (%)", "原退回率（%）", 20),
+                ("after", "Returns after (%)", "新退回率（%）", 8),
+                ("minutes", "Minutes / return", "每次退回分钟", 5),
+                ("upkeep", "Maintenance min / month", "每月维护分钟", 45),
+                ("hourly", "Labor USD / hour", "每小时人工美元", 60),
+                ("credits", "Extra credits / PR", "每个 PR 新增额度", 0.6),
+            ] if team else [
+                ("prefix", "Stable input tokens", "固定输入 token", 10000),
+                ("turns", "Requests", "请求次数", 10),
+                ("hits", "Full reads after first write", "首写后完整读取次数", 9),
+                ("fresh", "New tokens / request", "单次新增输入", 200),
+                ("output", "Output tokens / request", "单次输出 token", 300),
+            ])
+            inputs = "".join(f'<label>{tr(en, cn)}<input name="{key}" type="number" required min="0" '
+                             f'step="{"any" if team and key != "volume" else "1"}" value="{value}"></label>'
+                             for key, en, cn, value in fields)
+            html = html.replace("<!-- calculator -->",
+                f'<div class="calculator" data-kind="{"team" if team else "cache"}">{inputs}'
+                '<output aria-live="polite"></output></div>')
 
         def link(match):
             path = match[1]

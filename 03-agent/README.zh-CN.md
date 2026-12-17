@@ -1,8 +1,48 @@
-# Coding Agent、Markdown 和 MCP：谁能做什么？
+# Custom Agent 什么时候值得团队投入？
 
 [首页](../README.zh-CN.md) · [English](README.md) · **Level 300**
 
-**先想好要委派哪一个决定。** 编码代理可以检查仓库、提出修改、调用工具。**Custom Agent（自定义智能体）** 是可重复选择的工作角色，用来约束这些行为。模型负责推理，换模型不会增加权限。MCP 把具名工具接到数据或操作上。一个角色不接 MCP 也能有价值。
+**测试是绿的，却跑在上一次提交上。** QA 只能退回 PR。交接前发现一次也许能省五分钟。但谁维护角色？多一次调用花多少？一个月要拦下几次才值得？
+
+## 算清团队每月的盈亏平衡点
+
+**[打开团队成本计算器](https://kinfey.github.io/hol_ghc_kuka/zh/03-agent/#team-cost)**。以下是试点假设，**不是 KUKA 实测**。每个 PR 最多计一次缺证据退回。比较同类变更，首月把搭建时间计入维护。净价值等于节省的人工减去维护人工和新增额度等值，不含平台费用、运行器成本或尚未测量的质量收益。
+
+<div id="team-cost"></div>
+
+<!-- calculator -->
+
+**每月 100 个 PR，退回率从 20% 降到 8%：** 少退 12 次，每次 5 分钟，共省一小时。按每小时 60 美元，扣除 45 分钟维护和 0.60 美元模型用量等值，**净值 14.40 美元**。至少要少退 10 次才回本。把新退回率改成 12%，同一角色反而亏 5.60 美元。不要把排队等候时间当成工程师实际工时。
+
+### 设计交接时，先问能不能少用一个智能体
+
+| 要决定什么 | 进阶做法 | 怎样证明有效 |
+|---|---|---|
+| 每次改动都要加载仿真政策吗？ | 全局指令只放仓库地图。下方规则只匹配归并代码。 | 对比纯文档变更和归并逻辑变更。文档 PR 不应触发重放调查。 |
+| 每个 PR 都需要第二个模型评审吗？ | SHA、工单版本、摘要交给程序核对。只有归一化争议或政策缺失才委派独立评审。先给原始记录，再给补丁。 | 记录 CI 没发现的有效问题，计入**所有**评审的额外额度。如果只重复 CI，就撤掉该角色。 |
+| 需要多少 MCP 工具？ | 已有快照时禁用工具。需核实新鲜度才查 `get_ticket`，版本一致再查 `inspect_cycle`，不拉整个待办列表。 | 旧版本一次查询就停，正确版本两次。第三次查询必须有新问题。 |
+
+在[支持路径指令的宿主](https://docs.github.com/en/copilot/reference/custom-instructions-support)中，练习仓库使用 `.github/instructions/replay.instructions.md`：
+
+```markdown
+---
+applyTo: "03-agent/service.py,03-agent/pipeline.py"
+---
+修改版本归并时，给出能复现问题的最小逆序样本。
+报告两次重放摘要和候选 SHA。禁止重新生成 expected.json。
+```
+
+**预算不能只写在提示词里。** 安装下方角色后，可用以下命令发起真实计费会话：
+
+```bash
+mkdir -p .measurements
+copilot --agent handoff --model mai-code-2-flash --max-ai-credits 30 \
+  --usage-output-file .measurements/handoff-usage.json -p "$(cat 03-agent/handoff-short.txt)"
+```
+
+[CLI 会话限额](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/set-session-limit)是**软限制**，最低 30 额度，不是每次扣 30。正在生成的回答可能超限，用量文件不要公开。VS Code 先用 Plan 确认范围；支持的宿主可用 [Hooks](https://code.visualstudio.com/docs/agent-customization/hooks)执行确定性检查，不把主观评判写成自动放行。App 在 Changes 核对候选 SHA。发布权限由 CI 和受保护环境执行，不靠角色描述。
+
+**推广方式：** 先旁路运行，不改变现有决定。按风险和规模配对 PR，轮换评审人，记录 `候选 SHA | 角色版本 | 退回 | 实际操作分钟 | 额度 | 漏检缺陷`。若角色建议放行旧 SHA，或漏检增加，立即暂停。只有质量不退步且收益覆盖维护成本才推广。
 
 ## 加入 Custom Agent，究竟省了什么？
 
